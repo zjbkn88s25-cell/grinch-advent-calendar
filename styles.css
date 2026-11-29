@@ -436,3 +436,38 @@ body:has(.screen.active:not(.home-screen)) .topbar{background:linear-gradient(10
 .next-mission-panel b{color:#795c29}.next-mission-panel .mini-action,.bottom-actions .utility{background:#a9252e;color:white}
 #screen-task .bottom-actions{justify-content:space-between}
 @media(max-width:699px){.next-mission-panel.step{gap:8px}.timeline-wrap .step,.timeline-wrap .step-card{min-height:210px}.story-image-wrap img{max-height:42vh}}
+
+/* Restore the original goal flag on all mission goal panels. */
+.goal-strip,.goal-row{display:flex;align-items:center;justify-content:center;gap:clamp(12px,2vw,28px)}
+.goal-strip .goal-flag,.goal-row > img{display:block;flex:0 0 auto;width:clamp(44px,6vw,90px);height:clamp(44px,6vw,90px);object-fit:contain;max-width:100px}
+.goal-strip > div,.goal-row > div{min-width:0}
+
+/* Quiet, consistent background. Original home art and hotspots remain unchanged. */
+body:has(.screen.active:not(.home-screen)){background-color:#faf5e9;background-image:linear-gradient(rgba(250,245,233,.94),rgba(250,245,233,.94)),url("whoville-background-v2.png");background-size:cover;background-position:center;background-attachment:fixed}
+.screen.active:not(.home-screen){background:transparent!important}
+.story-card,.escape-shell,.team-intro-shell,.reference-shell,.words-shell{background:#fffaf0}
+.timeline-wrap .timeline,.timeline-wrap .steps-row,.decorate-task .steps-row{padding-top:78px}
+.timeline-wrap .timeline:before,.timeline-wrap .steps-row:before{top:37px;background:#a9252e;height:2px}
+.timeline-wrap .step .num.christmas-num{top:-76px;width:72px;height:72px;left:50%;background:transparent;border-radius:0;display:flex;align-items:center;justify-content:center}
+.timeline-wrap .step .num.christmas-num img{display:block;width:100%;height:100%;max-width:none;object-fit:contain}
+.timeline-wrap .step[role=button]{cursor:pointer}
+.timeline-wrap .step[role=button]:focus-visible,.word-card:focus-visible{outline:3px solid #a9252e;outline-offset:2px}
+.word-card{cursor:pointer;touch-action:manipulation}
+.word-card:active{border-color:#a9252e;box-shadow:0 0 0 2px #a9252e inset}
+.work-focus-card{width:min(760px,94vw);text-align:center;background:#fffaf0;padding:24px;color:#30251f}
+.work-focus-card h2{font-size:clamp(18px,2vw,26px);color:#795c29;margin:0 32px 12px}
+#workFocusContent .step{width:100%;min-height:0;background:white;padding:clamp(14px,3vw,30px);gap:12px;cursor:default}
+#workFocusContent .step-icons,#workFocusContent .decorate-icons{height:clamp(90px,20dvh,180px);max-width:440px}
+#workFocusContent .step b{font-size:clamp(17px,2vw,25px);color:#795c29}
+#workFocusContent .step strong{font-size:clamp(26px,4vw,46px);color:#a9252e}
+#workFocusContent .step small,#workFocusContent .step p{font-size:clamp(22px,3vw,34px);line-height:1.35;margin:0;color:#30251f}
+.work-focus-card button:disabled{opacity:.4;cursor:default}
+.work-focus-card .mission-page-nav{padding-bottom:0}
+.next-mission-panel{overflow-wrap:anywhere}
+@media(max-width:699px){.timeline-wrap .step .num.christmas-num{width:62px;height:62px;top:-68px}.timeline-wrap .timeline,.timeline-wrap .steps-row,.decorate-task .steps-row{padding-top:70px}.timeline-wrap .timeline:before,.timeline-wrap .steps-row:before{top:32px}}
+
+/* Decorations: all nine cards in a readable responsive grid. */
+.word-grid[data-word-category="decorations"],#screen-mission-words .word-grid[data-word-category="decorations"]{grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:none;grid-auto-rows:auto;align-items:stretch}
+.word-grid[data-word-category="decorations"] .word-card img,#screen-mission-words .word-grid[data-word-category="decorations"] .word-card img{display:block;width:100%;height:auto;max-height:30vh;object-fit:contain;aspect-ratio:auto}
+@media(max-width:800px){.word-grid[data-word-category="decorations"],#screen-mission-words .word-grid[data-word-category="decorations"]{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:480px){.word-grid[data-word-category="decorations"],#screen-mission-words .word-grid[data-word-category="decorations"]{grid-template-columns:repeat(2,minmax(0,1fr))}.word-grid[data-word-category="decorations"] .word-card img,#screen-mission-words .word-grid[data-word-category="decorations"] .word-card img{max-height:none}}

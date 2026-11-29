@@ -47,6 +47,8 @@
     $("#floatingHome")?.classList.toggle("hidden", name === "home");
 
     stopAudio();
+    if (window.speechSynthesis) window.speechSynthesis.cancel();
+    window.scrollTo(0,0);
     document.querySelector(".screen.active")?.scrollTo(0,0);
     if (name === "home") {
       if (musicOn) music.play().catch(() => {});
@@ -101,11 +103,30 @@
   function renderWords(cat, target) {
     const grid = $(target);
     grid.innerHTML = "";
-    (SITE_DATA.vocabulary[cat] || []).forEach(([img, word]) => {
+    const words = [...(SITE_DATA.vocabulary[cat] || [])];
+    if (cat === "decorations") {
+      const existing = words.findIndex(([, word]) => word.toLowerCase().replace(/\s/g, "") === "fireplace");
+      if (existing >= 0) words[existing] = ["09-fireplace.webp", "fireplace"];
+      else words.push(["09-fireplace.webp", "fireplace"]);
+    }
+    grid.dataset.wordCategory = cat;
+    words.forEach(([img, word]) => {
       const b = document.createElement("button");
       b.className = "word-card";
       b.type = "button";
       b.innerHTML = `<img src="${img}" alt="${word}">`;
+      b.setAttribute("aria-label", `Listen to ${word}`);
+      b.addEventListener("click", () => {
+        if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) return;
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(word);
+        utterance.lang = "en-GB";
+        utterance.rate = 0.85;
+        const voices = speechSynthesis.getVoices();
+        const voice = voices.find(v => v.lang === "en-GB") || voices.find(v => v.lang.startsWith("en"));
+        if (voice) utterance.voice = voice;
+        speechSynthesis.speak(utterance);
+      });
       grid.appendChild(b);
     });
   }
@@ -149,6 +170,7 @@
         ["CLASS WORK", "REFLECT", "Reflect on our teamwork together. ICH – DU – WIR.", "ui-class-work.png", "ui-reflect.png"]
       ];
       $("#stepsRow").innerHTML = steps.map(([social, action, text, image, icon], i) => `<div class="step-card step"><span class="num">${i+1}</span><div class="decorate-icons"><img src="${image}" alt=""><img src="${icon}" alt=""></div><b>${social}</b><strong>${action}</strong><p>${text}</p></div>`).join("");
+      decorateWorkPlan();
       show("task");
       return;
     }
@@ -159,6 +181,7 @@
     $("#stepsRow").innerHTML = (m.steps || [])
       .map(([a, t], i) => `<div class="step-card step"><span class="num">${i+1}</span><b>${a}</b><p>${t}</p></div>`)
       .join("");
+    decorateWorkPlan();
     show("task");
   }
 
@@ -347,6 +370,57 @@
     teacherResetModal?.classList.add("hidden");
     show("home");
   });
+
+
+  // Use the same original Christmas numerals in every work plan.
+  let focusSteps = [], focusIndex = 0, focusReturn = null;
+  const focusModal = $("#workFocusModal");
+  function showFocus(index) {
+    focusIndex = index;
+    const card = focusSteps[index];
+    if (!card) return;
+    const copy = card.cloneNode(true);
+    copy.removeAttribute("tabindex"); copy.removeAttribute("role"); copy.removeAttribute("aria-label");
+    copy.querySelectorAll("button, .num, [id]").forEach(el => { if (el.matches("button,.num")) el.remove(); else el.removeAttribute("id"); });
+    $("#workFocusContent").replaceChildren(copy);
+    $("#workFocusCount").textContent = `STEP ${index+1} OF ${focusSteps.length}`;
+    $("#workFocusPrev").disabled = index === 0;
+    $("#workFocusNext").disabled = index === focusSteps.length-1;
+    focusModal.classList.remove("hidden");
+  }
+  function closeFocus() {
+    focusModal.classList.add("hidden");
+    focusReturn?.focus({preventScroll:true});
+  }
+  function decorateWorkPlan() {
+    document.querySelectorAll(".timeline-wrap .step .num").forEach(num => {
+      const n = Number(num.textContent.trim());
+      if (!n || n > 10 || num.querySelector("img")) return;
+      const img = document.createElement("img");
+      img.src = `number-${String(n).padStart(2,"0")}.webp`;
+      img.alt = String(n);
+      num.replaceChildren(img);
+      num.classList.add("christmas-num");
+      const card = num.closest(".step");
+      card.tabIndex = 0;
+      card.setAttribute("role","button");
+      card.setAttribute("aria-label",`Step ${n}: ${card.querySelector("strong,b")?.textContent || "Work plan"}. Enlarge`);
+      const open = () => {
+        focusSteps = [...card.closest(".timeline-wrap").querySelectorAll(".step")];
+        focusReturn = card;
+        showFocus(focusSteps.indexOf(card));
+        $("#workFocusClose").focus();
+      };
+      card.addEventListener("click", e => { if (!e.target.closest("button,a")) open(); });
+      card.addEventListener("keydown", e => { if (e.target === card && (e.key === "Enter" || e.key === " ")) {e.preventDefault();open();} });
+    });
+  }
+  $("#workFocusClose").addEventListener("click",closeFocus);
+  $("#workFocusPrev").addEventListener("click",()=>showFocus(focusIndex-1));
+  $("#workFocusNext").addEventListener("click",()=>showFocus(focusIndex+1));
+  focusModal.addEventListener("click", e=>{if(e.target===focusModal) closeFocus();});
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!focusModal.classList.contains("hidden")) closeFocus();});
+  decorateWorkPlan();
 
   renderWords("decorations", "#wordGrid");
 })();

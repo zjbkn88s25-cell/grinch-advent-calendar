@@ -5,7 +5,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>Whoville Christmas Mission</title>
-<link href="styles.css?v=20261129d" rel="stylesheet"/>
+<link href="styles.css?v=20261129numbers" rel="stylesheet"/>
 </head>
 <body>
 <header class="topbar">
@@ -174,7 +174,7 @@
 <div class="words-shell"><div class="mission-words-heading"><div class="eyebrow">WORDS FOR THIS MISSION</div><h2 id="missionWordsTitle"></h2></div><div class="word-grid" id="missionWordGrid"></div><div class="mission-page-nav"><button class="primary mission-back" type="button" data-mission-back>← BACK</button><button class="primary" id="missionWordsNext">NEXT →</button></div></div>
 </section>
 <section class="screen task-screen" id="screen-task">
-<div class="task-layout"><div class="goal-strip"><div><div class="mini-label">YOUR GOAL</div><h2 id="goalText"></h2></div></div><div class="need-strip"><div class="mini-label">WHAT DO YOU NEED?</div><div class="need-items" id="needItems"></div></div><div class="timeline-title">YOUR WORK PLAN</div><div class="timeline-wrap"><div class="steps-row" id="stepsRow"></div></div><div id="taskNextPanel" class="next-mission-panel step hidden"><strong>FIND THE NEXT MISSION</strong><div class="mission-lock-visual"><img src="home-lock.png" alt="Code lock"></div><small>Put your five numbers together. Look for:</small><div class="next-word">GINGERBREAD</div></div><div class="bottom-actions mission-page-nav"><button class="primary mission-back" type="button" data-mission-back>← BACK</button><button class="utility strong" id="nextSymbolBtn">🔎 BACK TO WHOVILLE</button></div></div>
+<div class="task-layout"><div class="goal-strip"><img class="goal-flag" src="ui-goal.png" alt="Goal"/><div><div class="mini-label">YOUR GOAL</div><h2 id="goalText"></h2></div></div><div class="need-strip"><div class="mini-label">WHAT DO YOU NEED?</div><div class="need-items" id="needItems"></div></div><div class="timeline-title">YOUR WORK PLAN</div><div class="timeline-wrap"><div class="steps-row" id="stepsRow"></div></div><div id="taskNextPanel" class="next-mission-panel step hidden"><strong>FIND THE NEXT MISSION</strong><div class="mission-lock-visual"><img src="home-lock.png" alt="Code lock"></div><small>Put your five numbers together. Look for:</small><div class="next-word">GINGERBREAD</div></div><div class="bottom-actions mission-page-nav"><button class="primary mission-back" type="button" data-mission-back>← BACK</button><button class="utility strong" id="nextSymbolBtn">🔎 BACK TO WHOVILLE</button></div></div>
 </section>
 </main>
 <div aria-modal="true" class="modal hidden" id="codeModal" role="dialog">
@@ -185,7 +185,7 @@
 <audio id="storyAudio" preload="auto"></audio>
 <audio id="grinchAudio" preload="auto" src="grinch-says.m4a"></audio>
 <script defer="" src="site-data.js"></script>
-<script defer="" src="script.js?v=20261129d"></script>
+<script defer="" src="script.js?v=20261129numbers"></script>
 <div aria-labelledby="teacherResetTitle" aria-modal="true" class="modal hidden" id="teacherResetModal" role="dialog">
 <div class="modal-card teacher-reset-card">
 <h3 id="teacherResetTitle">TEACHER MENU</h3>
@@ -196,5 +196,5 @@
 </div>
 </div>
 </div>
-<script defer="" src="mission1-materials.js"></script></body>
+<div id="workFocusModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="workFocusCount"><div class="modal-card work-focus-card"><button class="modal-close" id="workFocusClose" type="button" aria-label="Close">×</button><h2 id="workFocusCount"></h2><div id="workFocusContent"></div><div class="mission-page-nav"><button class="primary mission-back" id="workFocusPrev" type="button">← BACK</button><button class="primary" id="workFocusNext" type="button">NEXT →</button></div></div></div><script defer="" src="mission1-materials.js"></script></body>
 </html>
