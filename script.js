@@ -143,14 +143,12 @@
         ["INDIVIDUAL WORK", "READ & THINK", "Read your clue cards carefully. Think about what you have to do.", "ui-individual-work-girl.png", "ui-read.png"],
         ["GROUP WORK", "SHARE", "Share your clues with your team. Listen to each other.", "teamwork-kids.png", "ui-share.png"],
         ["TEAM WORK", "PLACE & STICK", "Decide together where the pictures go. Place them on the Whoville map and stick them on.", "ui-teamwork.png", "ui-stick.png"],
-        ["TEAM WORK", "GET YOUR CLUE", "Finished? Ask for your special clue. Find your team number!", "ui-teamwork.png", "home-lock.png"],
+        ["TEAM WORK", "GET YOUR CLUE", "Finished? Ask for your Final Code Card. Find your team number!", "ui-teamwork.png", "mission2-final-code.jpg"],
         ["TEAM WORK", "REFLECT", "Reflect on your teamwork. ICH – DU – WIR.", "ui-teamwork.png", "ui-reflect.png"],
         ["CLASS WORK", "PRESENT", "Present your result. Read your clues aloud.", "ui-class-work.png", "ui-read.png"],
         ["CLASS WORK", "REFLECT", "Reflect on our teamwork together. ICH – DU – WIR.", "ui-class-work.png", "ui-reflect.png"]
       ];
-      $("#stepsRow").innerHTML = steps.map(([social, action, text, image, icon], i) => `<div class="step-card step"><span class="num">${i+1}</span><div class="decorate-icons"><img src="${image}" alt=""><img src="${icon}" alt=""></div><b>${social}</b><strong>${action}</strong><p>${text}</p>${i===5||i===7?'<button class="mini-action" data-ref-card>ICH – DU – WIR CARD</button>':''}${i===7?'<button class="mini-action" data-ref-slides>REFLECTION</button>':''}</div>`).join("");
-      $("#stepsRow").querySelectorAll('[data-ref-card]').forEach(b=>b.onclick=()=>{ $("#reflectionNav").classList.add("hidden"); $("#modalImage").src="mission1-moderation.png"; $("#imageModal").classList.remove("hidden"); });
-      $("#stepsRow").querySelectorAll('[data-ref-slides]').forEach(b=>b.onclick=()=>$("#reflectionStart").click());
+      $("#stepsRow").innerHTML = steps.map(([social, action, text, image, icon], i) => `<div class="step-card step"><span class="num">${i+1}</span><div class="decorate-icons"><img src="${image}" alt=""><img src="${icon}" alt=""></div><b>${social}</b><strong>${action}</strong><p>${text}</p></div>`).join("");
       show("task");
       return;
     }
