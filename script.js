@@ -47,6 +47,7 @@
     $("#floatingHome")?.classList.toggle("hidden", name === "home");
 
     stopAudio();
+    document.querySelector(".screen.active")?.scrollTo(0,0);
     if (name === "home") {
       if (musicOn) music.play().catch(() => {});
     } else {
@@ -119,6 +120,7 @@
   function showTask() {
     const m = SITE_DATA.missions[currentMission];
     $("#screen-task").classList.toggle("decorate-task", currentMission === 2);
+    $("#taskNextPanel").classList.toggle("hidden", currentMission !== 2);
     if (currentMission === 2) {
       $("#goalText").innerHTML = '<span class="decorate-title">LET’S DECORATE WHOVILLE!</span><span class="decorate-label">YOUR GOAL</span>I can read my clues and work with my team.';
       const materials = [
@@ -127,7 +129,8 @@
         ["mission2-pictures-1.jpg", "Picture Sheet 1"],
         ["mission2-pictures-2.jpg", "Picture Sheet 2"],
         ["cut.png", "Scissors"],
-        ["ui-glue-stick.png", "Glue Stick"]
+        ["ui-glue-stick.png", "Glue Stick"],
+        ["mission1-moderation.png", "Moderation Card"]
       ];
       $("#needItems").innerHTML = materials.map(([image, label]) => `<button type="button" class="need-card" data-material="${image}"><img src="${image}" alt=""><b>${label}</b></button>`).join("");
       $("#needItems").querySelectorAll("[data-material]").forEach(button => button.addEventListener("click", () => {
@@ -140,11 +143,14 @@
         ["INDIVIDUAL WORK", "READ & THINK", "Read your clue cards carefully. Think about what you have to do.", "ui-individual-work-girl.png", "ui-read.png"],
         ["GROUP WORK", "SHARE", "Share your clues with your team. Listen to each other.", "teamwork-kids.png", "ui-share.png"],
         ["TEAM WORK", "PLACE & STICK", "Decide together where the pictures go. Place them on the Whoville map and stick them on.", "ui-teamwork.png", "ui-stick.png"],
-        ["GROUP WORK", "REFLECT", "Check your work together. Did you follow all the clues?", "ui-teamwork.png", "ui-check.png"],
+        ["TEAM WORK", "GET YOUR CLUE", "Finished? Ask for your special clue. Find your team number!", "ui-teamwork.png", "home-lock.png"],
+        ["TEAM WORK", "REFLECT", "Reflect on your teamwork. ICH – DU – WIR.", "ui-teamwork.png", "ui-reflect.png"],
         ["CLASS WORK", "PRESENT", "Present your result. Read your clues aloud.", "ui-class-work.png", "ui-read.png"],
-        ["CLASS WORK", "REFLECT", "Reflect together as a class.", "ui-class-work.png", "ui-reflect.png"]
+        ["CLASS WORK", "REFLECT", "Reflect on our teamwork together. ICH – DU – WIR.", "ui-class-work.png", "ui-reflect.png"]
       ];
-      $("#stepsRow").innerHTML = '<div class="decorate-plan-title">YOUR WORK PLAN</div>' + steps.map(([social, action, text, image, icon], i) => `<div class="step-card"><div class="decorate-icons"><img src="${image}" alt=""><img src="${icon}" alt=""></div><b>${i+1}. ${social}</b><strong>${action}</strong><p>${text}</p></div>`).join("");
+      $("#stepsRow").innerHTML = steps.map(([social, action, text, image, icon], i) => `<div class="step-card step"><span class="num">${i+1}</span><div class="decorate-icons"><img src="${image}" alt=""><img src="${icon}" alt=""></div><b>${social}</b><strong>${action}</strong><p>${text}</p>${i===5||i===7?'<button class="mini-action" data-ref-card>ICH – DU – WIR CARD</button>':''}${i===7?'<button class="mini-action" data-ref-slides>REFLECTION</button>':''}</div>`).join("");
+      $("#stepsRow").querySelectorAll('[data-ref-card]').forEach(b=>b.onclick=()=>{ $("#reflectionNav").classList.add("hidden"); $("#modalImage").src="mission1-moderation.png"; $("#imageModal").classList.remove("hidden"); });
+      $("#stepsRow").querySelectorAll('[data-ref-slides]').forEach(b=>b.onclick=()=>$("#reflectionStart").click());
       show("task");
       return;
     }
@@ -153,10 +159,34 @@
       .map(([i, t]) => `<div>${i} <b>${t}</b></div>`)
       .join("");
     $("#stepsRow").innerHTML = (m.steps || [])
-      .map(([a, t], i) => `<div class="step-card"><b>${i + 1}. ${a}</b><p>${t}</p></div>`)
+      .map(([a, t], i) => `<div class="step-card step"><span class="num">${i+1}</span><b>${a}</b><p>${t}</p></div>`)
       .join("");
     show("task");
   }
+
+  // Back within the current mission; never change unlock state.
+  function backWithinMission() {
+    const active = document.querySelector('.screen.active')?.id;
+    const m = SITE_DATA.missions[currentMission];
+    if (active === 'screen-story') {
+      if (storyPhase === 'look') { show('home'); return; }
+      if (currentMission === 6 && finalPart === 2) {
+        finalPart = 1;
+        stopAudio();
+        $('#storyMissionLabel').textContent = `MISSION ${currentMission} · ${m.name.toUpperCase()}`;
+        $('#storyImage').src = m.image;
+        storyAudio.src = m.audio;
+        showListening(); return;
+      }
+      if (m.wordCategory && SITE_DATA.vocabulary[m.wordCategory]?.length) showWordsForMission();
+      else openMission(currentMission);
+    } else if (active === 'screen-mission-words') openMission(currentMission);
+    else if (active === 'screen-escape') showListening();
+    else if (active === 'screen-team-intro') show('escape');
+    else if (active === 'screen-mission1') show('team-intro');
+    else if (active === 'screen-task') showListening();
+  }
+  $$('[data-mission-back]').forEach(b => b.addEventListener('click', backWithinMission));
 
   // Main nav
   $$("[data-nav]").forEach(b => b.addEventListener("click", () => {
@@ -267,6 +297,8 @@
 
   $("#escapeNext")?.addEventListener("click", () => show("team-intro"));
   $("#startTeamMission")?.addEventListener("click", () => show("mission1"));
+
+  $("#teamIntroNext")?.addEventListener("click", () => show("mission1"));
 
   // Mission 1 ends with a search clue. The star itself opens the code input.
   $("#backToWhovilleMission1")?.addEventListener("click", () => show("home"));
