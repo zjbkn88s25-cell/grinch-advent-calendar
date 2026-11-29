@@ -10,6 +10,9 @@
   let currentMission = 1;
   let pendingUnlock = null;
   let finalPart = 1;
+  let storyPhase = "look";
+  const listeningQuestions = {1:"Does the Grinch like Christmas?",2:"What are the Whos hanging up?",3:"What do the Whos eat at Christmas?",4:"What do the Whos do together?",5:"What does the Grinch make?",6:"Who is the Grinch’s reindeer?"};
+  const categoryTitles = {decorations:"Christmas Decorations",food:"Christmas Food and Drinks",santa:"Santa Claus"};
   let musicOn = false;
 
   const storeKey = "whovilleUnlockedMissions";
@@ -58,6 +61,10 @@
     $("#storyMissionLabel").textContent = `MISSION ${n} · ${m.name.toUpperCase()}`;
     $("#storyImage").src = m.image;
     storyAudio.src = m.audio;
+    storyPhase = "look";
+    $("#storyLook").classList.remove("hidden");
+    $("#storyListen").classList.add("hidden");
+    $("#listeningQuestion").textContent = listeningQuestions[n];
     show("story");
   }
 
@@ -104,13 +111,43 @@
 
   function showWordsForMission() {
     const m = SITE_DATA.missions[currentMission];
-    $("#missionWordsTitle").textContent = m.name;
+    $("#missionWordsTitle").textContent = categoryTitles[m.wordCategory] || m.name;
     renderWords(m.wordCategory, "#missionWordGrid");
     show("mission-words");
   }
 
   function showTask() {
     const m = SITE_DATA.missions[currentMission];
+    $("#screen-task").classList.toggle("decorate-task", currentMission === 2);
+    if (currentMission === 2) {
+      $("#goalText").innerHTML = '<span class="decorate-title">LET’S DECORATE WHOVILLE!</span><span class="decorate-label">YOUR GOAL</span>I can read my clues and work with my team.';
+      const materials = [
+        ["mission2-map.jpg", "Whoville Map"],
+        ["mission2-clues.jpg", "Clue Cards"],
+        ["mission2-pictures-1.jpg", "Picture Sheet 1"],
+        ["mission2-pictures-2.jpg", "Picture Sheet 2"],
+        ["cut.png", "Scissors"],
+        ["ui-glue-stick.png", "Glue Stick"]
+      ];
+      $("#needItems").innerHTML = materials.map(([image, label]) => `<button type="button" class="need-card" data-material="${image}"><img src="${image}" alt=""><b>${label}</b></button>`).join("");
+      $("#needItems").querySelectorAll("[data-material]").forEach(button => button.addEventListener("click", () => {
+        $("#reflectionNav")?.classList.add("hidden");
+        $("#modalImage").src = button.dataset.material;
+        $("#imageModal").classList.remove("hidden");
+      }));
+      const steps = [
+        ["TEAM WORK", "PLAN", "Decide who takes which task. For example: team leader.", "ui-teamwork.png", "ui-think.png"],
+        ["INDIVIDUAL WORK", "READ & THINK", "Read your clue cards carefully. Think about what you have to do.", "ui-individual-work-girl.png", "ui-read.png"],
+        ["GROUP WORK", "SHARE", "Share your clues with your team. Listen to each other.", "teamwork-kids.png", "ui-share.png"],
+        ["TEAM WORK", "PLACE & STICK", "Decide together where the pictures go. Place them on the Whoville map and stick them on.", "ui-teamwork.png", "ui-stick.png"],
+        ["GROUP WORK", "REFLECT", "Check your work together. Did you follow all the clues?", "ui-teamwork.png", "ui-check.png"],
+        ["CLASS WORK", "PRESENT", "Present your result. Read your clues aloud.", "ui-class-work.png", "ui-read.png"],
+        ["CLASS WORK", "REFLECT", "Reflect together as a class.", "ui-class-work.png", "ui-reflect.png"]
+      ];
+      $("#stepsRow").innerHTML = '<div class="decorate-plan-title">YOUR WORK PLAN</div>' + steps.map(([social, action, text, image, icon], i) => `<div class="step-card"><div class="decorate-icons"><img src="${image}" alt=""><img src="${icon}" alt=""></div><b>${i+1}. ${social}</b><strong>${action}</strong><p>${text}</p></div>`).join("");
+      show("task");
+      return;
+    }
     $("#goalText").textContent = m.goal;
     $("#needItems").innerHTML = (m.needs || [])
       .map(([i, t]) => `<div>${i} <b>${t}</b></div>`)
@@ -199,24 +236,33 @@
     storyAudio.play().catch(() => {});
   });
 
+  function showListening() {
+    storyPhase = "listen";
+    $("#storyLook").classList.add("hidden");
+    $("#storyListen").classList.remove("hidden");
+    show("story");
+  }
+
   $("#storyNext")?.addEventListener("click", () => {
     const m = SITE_DATA.missions[currentMission];
-
-    // Mission 1: no vocabulary. Go to Escape Room explanation.
+    if (storyPhase === "look") {
+      if (m.wordCategory && SITE_DATA.vocabulary[m.wordCategory]?.length) showWordsForMission();
+      else showListening();
+      return;
+    }
     if (currentMission === 1) {
       show("escape");
       return;
     }
-
     if (currentMission === 6 && finalPart === 1) {
       finalPart = 2;
+      stopAudio();
       $("#storyMissionLabel").textContent = "MISSION 6 · FINALE · PART 2";
       $("#storyImage").src = m.secondImage;
       storyAudio.src = m.secondAudio;
       return;
     }
-
-    showWordsForMission();
+    showTask();
   });
 
   $("#escapeNext")?.addEventListener("click", () => show("team-intro"));
@@ -226,7 +272,7 @@
   $("#backToWhovilleMission1")?.addEventListener("click", () => show("home"));
 
   // Other missions
-  $("#missionWordsNext")?.addEventListener("click", showTask);
+  $("#missionWordsNext")?.addEventListener("click", showListening);
   $("#nextSymbolBtn")?.addEventListener("click", () => show("home"));
 
   $$(".word-tab").forEach(tab => tab.addEventListener("click", () => {

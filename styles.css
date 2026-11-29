@@ -352,3 +352,49 @@
 
 @media(min-width:900px) and (min-aspect-ratio:4/3){.need-row{grid-template-columns:1.1fr repeat(5,1fr)}}
 .team-materials{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:8px;min-height:0}.team-materials .role-preview:first-child{grid-column:1/-1}.team-materials .role-preview{min-height:0;align-items:center;justify-content:center;overflow:hidden}.team-materials .role-preview img{height:80%;min-height:0;object-fit:contain}.team-materials b{font-size:14px}.step .mini-action+.mini-action{margin-top:5px}.image-card:has(#reflectionNav:not(.hidden)){display:flex;flex-direction:column}.image-card:has(#reflectionNav:not(.hidden)) img{flex:1;min-height:0}.image-card .modal-close{z-index:2;background:#fff8e8;border-radius:50%}#reflectionNav{display:flex;align-items:center;justify-content:center;gap:20px;padding:6px}#reflectionNav button{padding:6px 20px;cursor:pointer}@media(max-width:899px){.team-materials .role-preview img{height:120px}.team-materials .role-preview{min-height:145px}}
+
+/* Mission entry only: shared picture cards and listening prompts. */
+#screen-story .story-side > div:not(.eyebrow){width:100%}
+#screen-story #storyListen .prompt-box{margin:1vh 0 2vh}
+#screen-story #storyListen .prompt-box h3{margin:.55em 0}
+#screen-story #storyLook .prompt-box h3{margin:.65em 0}
+#screen-story #storyListen p{font-weight:800;margin:1em 0}
+#screen-mission-words .words-shell{grid-template-rows:auto minmax(0,1fr) auto;gap:1vh;padding:1.5vh 2vw}
+#screen-mission-words .mission-words-heading{text-align:center;padding:0 100px}
+#screen-mission-words h2{margin:.15em 0;font-size:clamp(24px,2.5vw,46px)}
+#screen-mission-words .word-grid{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:1vh 1vw}
+#screen-mission-words .word-card{min-height:0;overflow:hidden}
+#screen-mission-words .word-card img{display:block;min-height:0}
+#screen-mission-words #missionWordsNext{justify-self:center}
+@media(max-aspect-ratio:4/3),(max-width:899px){
+ #screen-mission-words .mission-words-heading{padding:0}
+ #screen-mission-words .words-shell{min-height:0;padding-bottom:72px;grid-template-rows:auto auto auto}
+ #screen-mission-words .word-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:none;grid-auto-rows:auto}
+ #screen-mission-words .word-card img{height:auto;aspect-ratio:1;object-fit:contain}
+}
+
+/* Mission 2 only */
+.decorate-task {overflow-y:auto;}
+.decorate-task .task-layout {height:auto;min-height:100%;grid-template-rows:auto auto auto auto;}
+.decorate-task .goal-strip {padding:1vh;}
+.decorate-task .goal-strip .mini-label {display:none;}
+.decorate-task .goal-strip h2 {font-size:clamp(18px,1.7vw,32px);margin:0;}
+.decorate-title,.decorate-label {display:block;}
+.decorate-title {font-size:clamp(24px,2.5vw,46px);margin-bottom:.5vh;}
+.decorate-label {font-size:14px;letter-spacing:.08em;}
+.decorate-task .steps-row {grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;}
+.decorate-plan-title {grid-column:1/-1;text-align:center;font-weight:bold;}
+.decorate-task .step-card {padding:8px;display:flex;flex-direction:column;align-items:center;gap:4px;}
+.decorate-task .step-card b {font-size:clamp(12px,1.05vw,18px);}
+.decorate-task .step-card strong {font-size:clamp(16px,1.4vw,24px);}
+.decorate-task .step-card p {font-size:clamp(14px,1.15vw,20px);margin:0;line-height:1.2;}
+.decorate-icons {display:flex;justify-content:center;gap:8px;height:clamp(36px,5vh,70px);}
+.decorate-icons img {width:48%;height:100%;object-fit:contain;}
+@media(max-width:699px){.decorate-task .steps-row {grid-template-columns:1fr;}.decorate-task .step-card {margin:4px 0;}.decorate-icons {height:65px;}}
+
+/* Mission 2 material previews only */
+.decorate-task .need-items{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;}
+.decorate-task .need-card{padding:5px;min-height:0;}
+.decorate-task .need-card img{height:clamp(55px,9vh,110px);width:100%;object-fit:contain;}
+.decorate-task .need-card b{text-align:center;}
+@media(max-width:699px){.decorate-task .need-items{grid-template-columns:repeat(3,minmax(0,1fr));}}
