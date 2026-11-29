@@ -5,7 +5,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>Whoville Christmas Mission</title>
-<link href="styles.css" rel="stylesheet"/>
+<link href="styles.css?v=20261129" rel="stylesheet"/>
 </head>
 <body>
 <header class="topbar">
@@ -52,10 +52,8 @@
 <div class="story-image-wrap"><img alt="Story scene" id="storyImage"/></div>
 <div class="story-side">
 <div class="eyebrow" id="storyMissionLabel">MISSION</div>
-<h2>👂 LISTEN</h2>
-<button class="primary audio-button" id="playStory">▶ PLAY AUDIO</button>
-<div class="prompt-box"><h3>💬 What is this part about?</h3></div>
-<p>Talk together.</p>
+<div id="storyLook"><h2>LOOK AND THINK!</h2><div class="prompt-box"><h3>What can you see?</h3><h3>What do you think?</h3></div></div>
+<div id="storyListen" class="hidden"><h2>👂 LISTEN AND FIND OUT!</h2><div class="prompt-box"><h3 id="listeningQuestion"></h3></div><button class="primary audio-button" id="playStory">▶ PLAY AUDIO</button><p>💬 Talk together.</p></div>
 <button class="primary" id="storyNext">NEXT →</button>
 </div>
 </div>
@@ -175,7 +173,7 @@
 </div>
 </section>
 <section class="screen info-screen" id="screen-mission-words">
-<div class="words-shell"><div class="eyebrow">WORDS FOR THIS MISSION</div><h2 id="missionWordsTitle"></h2><div class="word-grid" id="missionWordGrid"></div><button class="primary" id="missionWordsNext">NEXT →</button></div>
+<div class="words-shell"><div class="mission-words-heading"><div class="eyebrow">WORDS FOR THIS MISSION</div><h2 id="missionWordsTitle"></h2></div><div class="word-grid" id="missionWordGrid"></div><button class="primary" id="missionWordsNext">NEXT →</button></div>
 </section>
 <section class="screen task-screen" id="screen-task">
 <div class="task-layout"><div class="goal-strip"><div><div class="mini-label">YOUR GOAL</div><h2 id="goalText"></h2></div></div><div class="need-strip"><div class="mini-label">WHAT DO YOU NEED?</div><div class="need-items" id="needItems"></div></div><div class="steps-row" id="stepsRow"></div><div class="bottom-actions"><button class="utility strong" id="nextSymbolBtn">🔎 BACK TO WHOVILLE</button></div></div>
@@ -189,7 +187,7 @@
 <audio id="storyAudio" preload="auto"></audio>
 <audio id="grinchAudio" preload="auto" src="grinch-says.m4a"></audio>
 <script defer="" src="site-data.js"></script>
-<script defer="" src="script.js"></script>
+<script defer="" src="script.js?v=20261129"></script>
 <div aria-labelledby="teacherResetTitle" aria-modal="true" class="modal hidden" id="teacherResetModal" role="dialog">
 <div class="modal-card teacher-reset-card">
 <h3 id="teacherResetTitle">TEACHER MENU</h3>
