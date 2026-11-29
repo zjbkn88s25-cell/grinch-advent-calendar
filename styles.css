@@ -471,3 +471,13 @@ body:has(.screen.active:not(.home-screen)){background-color:#faf5e9;background-i
 .word-grid[data-word-category="decorations"] .word-card img,#screen-mission-words .word-grid[data-word-category="decorations"] .word-card img{display:block;width:100%;height:auto;max-height:30vh;object-fit:contain;aspect-ratio:auto}
 @media(max-width:800px){.word-grid[data-word-category="decorations"],#screen-mission-words .word-grid[data-word-category="decorations"]{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:480px){.word-grid[data-word-category="decorations"],#screen-mission-words .word-grid[data-word-category="decorations"]{grid-template-columns:repeat(2,minmax(0,1fr))}.word-grid[data-word-category="decorations"] .word-card img,#screen-mission-words .word-grid[data-word-category="decorations"] .word-card img{max-height:none}}
+
+/* Small, step-specific material cues; the task remains the focal point. */
+.timeline-wrap .step[role="button"]{display:flex;flex-direction:column;align-items:center}
+.step-material-footer{display:flex;align-items:flex-end;justify-content:space-between;gap:5px;width:100%;margin-top:auto;padding-top:12px;min-height:32px}
+.step-material-icons{display:flex;flex-wrap:wrap;align-items:center;gap:4px;justify-content:flex-start;min-width:0}
+.step-material-icons img,.timeline-wrap .step .step-material-icons img{width:34px;height:34px;max-width:34px;object-fit:contain;display:block;border-radius:3px}
+.step-expand-mark{font:20px/1 Arial,sans-serif;color:#746447;margin-left:auto;flex-shrink:0}
+#workFocusContent .step-material-footer{margin-top:12px;border-top:1px solid #e5d7b5;padding-top:10px;justify-content:flex-start}
+#workFocusContent .step-material-icons img{width:48px;height:48px;max-width:48px;object-fit:contain}
+#workFocusContent .step{display:flex;flex-direction:column;align-items:center}

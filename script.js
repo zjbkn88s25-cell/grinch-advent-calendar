@@ -151,7 +151,9 @@
         ["mission2-pictures-2.jpg", "Picture Sheet 2"],
         ["cut.png", "Scissors"],
         ["ui-glue-stick.png", "Glue Stick"],
-        ["mission1-moderation.png", "Moderation Card"]
+        ["mission1-moderation.png", "Moderation Card"],
+        ["team-role-tracker-4.jpg", "Role Tracker · 4"],
+        ["team-role-tracker-5.jpg", "Role Tracker · 5"]
       ];
       $("#needItems").innerHTML = materials.map(([image, label]) => `<button type="button" class="need-card" data-material="${image}"><img src="${image}" alt=""><b>${label}</b></button>`).join("");
       $("#needItems").querySelectorAll("[data-material]").forEach(button => button.addEventListener("click", () => {
@@ -376,12 +378,13 @@
   let focusSteps = [], focusIndex = 0, focusReturn = null;
   const focusModal = $("#workFocusModal");
   function showFocus(index) {
-    focusIndex = index;
     const card = focusSteps[index];
     if (!card) return;
+    focusIndex = index;
     const copy = card.cloneNode(true);
     copy.removeAttribute("tabindex"); copy.removeAttribute("role"); copy.removeAttribute("aria-label");
     copy.querySelectorAll("button, .num, [id]").forEach(el => { if (el.matches("button,.num")) el.remove(); else el.removeAttribute("id"); });
+    copy.querySelector(".step-expand-mark")?.remove();
     $("#workFocusContent").replaceChildren(copy);
     $("#workFocusCount").textContent = `STEP ${index+1} OF ${focusSteps.length}`;
     $("#workFocusPrev").disabled = index === 0;
@@ -391,6 +394,28 @@
   function closeFocus() {
     focusModal.classList.add("hidden");
     focusReturn?.focus({preventScroll:true});
+  }
+  const trackerMaterials = [["team-role-tracker-4.jpg","Role Tracker · 4"],["team-role-tracker-5.jpg","Role Tracker · 5"]];
+  const roleCard = ["mission1-role-cards.png","Role Cards"];
+  const board4 = ["mission1-team-board.png","Team Board · 4"], board5 = ["mission1-team-board-5.png","Team Board · 5"];
+  const moderation = ["mission1-moderation.png","Moderation Card"];
+  const scissors = ["cut.png","Scissors"], glue = ["ui-glue-stick.png","Glue Stick"];
+  const mapCard = ["mission2-map.jpg","Whoville Map"], clues = ["mission2-clues.jpg","Clue Cards"];
+  const picture1 = ["mission2-pictures-1.jpg","Picture Sheet 1"], picture2 = ["mission2-pictures-2.jpg","Picture Sheet 2"];
+  const finalCard = ["mission2-final-code.jpg","Final Code Card"];
+  const stepMaterials = {
+    1: [[roleCard],[roleCard],[roleCard,board4,board5,scissors,glue],[],[moderation]],
+    2: [[roleCard,...trackerMaterials],[clues],[clues],[mapCard,picture1,picture2,scissors,glue],[finalCard,mapCard],[moderation],[mapCard,clues],[moderation]]
+  };
+  function addStepMaterials(card,n) {
+    const mission = card.closest("#screen-mission1") ? 1 : currentMission;
+    const items = stepMaterials[mission]?.[n-1] || [];
+    const footer = document.createElement("div"); footer.className = "step-material-footer";
+    const icons = document.createElement("div"); icons.className = "step-material-icons";
+    items.forEach(([src,label])=>{ const img=document.createElement("img"); img.src=src;img.alt=label;img.title=label;icons.append(img); });
+    footer.append(icons);
+    const expand=document.createElement("span");expand.className="step-expand-mark";expand.textContent="⤢";expand.setAttribute("aria-hidden","true");footer.append(expand);
+    card.append(footer);
   }
   function decorateWorkPlan() {
     document.querySelectorAll(".timeline-wrap .step .num").forEach(num => {
@@ -402,6 +427,7 @@
       num.replaceChildren(img);
       num.classList.add("christmas-num");
       const card = num.closest(".step");
+      addStepMaterials(card,n);
       card.tabIndex = 0;
       card.setAttribute("role","button");
       card.setAttribute("aria-label",`Step ${n}: ${card.querySelector("strong,b")?.textContent || "Work plan"}. Enlarge`);
