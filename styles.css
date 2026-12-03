@@ -512,3 +512,5 @@ body:has(.screen.active:not(.home-screen)){background-color:#faf5e9;background-i
 #workFocusContent .step-material-icons img{width:100%;height:100%;max-width:100%;max-height:100%}
 #workFocusContent .mini-gallery-nav{gap:16px}#workFocusContent .material-mini-nav{min-width:48px;min-height:44px}#workFocusContent .mini-gallery-count{font-size:16px}
 .step-material-view .material-scroll{touch-action:pan-y}.step-material-view .material-scroll.zoomed{touch-action:pan-x pan-y}
+
+#screen-task .goal-strip .decorate-title{color:#a9252e;font-weight:900;font-size:clamp(18px,2vw,30px);margin:.3em 0}#materialMarkFeast[hidden]{display:none!important}.material-gallery-bottom{flex-wrap:wrap}#screen-task .need-items>div{display:grid;place-items:center;min-height:70px}#screen-mission-words .word-grid[data-word-category=food]{grid-template-columns:repeat(auto-fit,minmax(125px,1fr))}@media(max-width:600px){#screen-mission-words .word-grid[data-word-category=food]{grid-template-columns:repeat(3,minmax(0,1fr))}}

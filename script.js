@@ -11,6 +11,7 @@
   let pendingUnlock = null;
   let finalPart = 1;
   let storyPhase = "look";
+  SITE_DATA.missions[3].name="The Christmas Feast in Who-ville";
   const listeningQuestions = {1:"Does the Grinch like Christmas?",2:"What are the Whos hanging up?",3:"What do the Whos eat at Christmas?",4:"What do the Whos do together?",5:"What does the Grinch make?",6:"Who is the Grinch’s reindeer?"};
   const categoryTitles = {decorations:"Christmas Decorations",food:"Christmas Food and Drinks",santa:"Santa Claus"};
   let musicOn = false;
@@ -27,8 +28,10 @@
   gardenMusic.addEventListener("play",syncMusicButtons); gardenMusic.addEventListener("pause",syncMusicButtons);
   function stopGardenMusic(){gardenMusic.pause();gardenMusic.currentTime=0;}
   function startGardenMusic(){music.pause();stopAudio();quietChime();return gardenMusic.play();}
-  function closeGarden(finish=false){stopGardenMusic(); if(gardenFrame){gardenFrame.remove();gardenFrame=null;} if(finish){closeFocus();selectPhase(4,true);}}
-  function openGarden(){selectPhase(3,false); if(gardenFrame)return;gardenFrame=document.createElement("iframe");gardenFrame.className="garden-frame";gardenFrame.title="Together we grow!";gardenFrame.allow="autoplay";gardenFrame.src=`reflection.html?mission=${currentMission}&view=entry&return=1&embedded=1`;document.body.append(gardenFrame);}
+  function reflectionPhase(){return currentMission===3?5:3;}
+  function presentPhase(){return currentMission===3?6:4;}
+  function closeGarden(finish=false){stopGardenMusic(); if(gardenFrame){gardenFrame.remove();gardenFrame=null;} if(finish){closeFocus();selectPhase(presentPhase(),true);}}
+  function openGarden(){selectPhase(reflectionPhase(),false); if(gardenFrame)return;gardenFrame=document.createElement("iframe");gardenFrame.className="garden-frame";gardenFrame.title="Together we grow!";gardenFrame.allow="autoplay";gardenFrame.src=`reflection.html?mission=${currentMission}&view=entry&return=1&embedded=1`;document.body.append(gardenFrame);}
   window.whovilleGardenAudio={start:startGardenMusic,stop:stopGardenMusic,playing:()=>!gardenMusic.paused,volume:v=>{gardenMusic.volume=v},finish:()=>closeGarden(true),back:()=>closeGarden(false)};
   gardenMusic.volume=.35;
   phaseChime.preload = "auto";
@@ -146,6 +149,7 @@
     const grid = $(target);
     grid.innerHTML = "";
     const words = [...(SITE_DATA.vocabulary[cat] || [])];
+    if(cat==="food"&&currentMission===3) words.push(...SITE_DATA.vocabulary.decorations,["09-fireplace.webp","fireplace"]);
     if (cat === "decorations") {
       const existing = words.findIndex(([, word]) => word.toLowerCase().replace(/\s/g, "") === "fireplace");
       if (existing >= 0) words[existing] = ["09-fireplace.webp", "fireplace"];
@@ -183,7 +187,10 @@
   function showTask() {
     const m = SITE_DATA.missions[currentMission];
     $("#screen-task").classList.toggle("decorate-task", currentMission === 2);
-    $("#taskNextPanel").classList.toggle("hidden", currentMission !== 2);
+    $("#taskNextPanel").classList.toggle("hidden", currentMission !== 2 && currentMission !== 3);
+    $("#taskNextPanel .next-word").textContent=currentMission===3?"BELL":"GINGERBREAD";
+    $("#screen-task .goal-strip .mini-label").textContent=currentMission===3?"WHAT’S YOUR MISSION?":"YOUR GOAL";
+    $("#screen-task .goal-strip > div > .decorate-title")?.remove();
     if (currentMission === 2) {
       $("#goalText").innerHTML = '<span class="decorate-title">LET’S DECORATE WHOVILLE!</span><span class="decorate-label">YOUR GOAL</span>I can read my clues and work with my team.';
       const materials = [
@@ -219,12 +226,28 @@
       show("task");
       return;
     }
-    $("#goalText").textContent = m.goal;
+    $("#goalText").textContent = currentMission===3?"Read your clues. Share your information. Find the right pictures together!":m.goal;
+    if(currentMission===3){
+      $("#screen-task .goal-strip .decorate-title")?.remove();
+      $("#goalText").insertAdjacentHTML("beforebegin",'<div class="decorate-title">THE CHRISTMAS FEAST IN WHO-VILLE</div>');
+    }else{$("#screen-task .goal-strip .decorate-title")?.remove();}
+
     $("#needItems").innerHTML = (m.needs || [])
       .filter(([i,t]) => !/^your team$/i.test(String(t).trim())).map(([i, t]) => `<div>${i} <b>${t}</b></div>`)
       .join("");
+    if(currentMission===3){
+      const needs=[["mission3-feast.png","Christmas Feast picture"],["mission3-clues-1.png","MUST Clue Cards"],["mission3-clues-3.png","Speedy Sleigh (extra)"],["mission1-role-cards.png","Role Cards"],["team-role-tracker-4.jpg","Role Tracker · 4"],["team-role-tracker-5.jpg","Role Tracker · 5"],["reflection-puzzle-1.png","Reflection Cards"]];
+      $("#needItems").innerHTML=needs.map(([image,label])=>`<button type="button" class="need-card" data-material="${image}"><img src="${image}" alt=""><b>${label}</b></button>`).join("")+"<div>✏️ <b>Pens</b></div>";
+      $("#needItems").querySelectorAll('[data-material]').forEach(b=>b.onclick=()=>{$("#reflectionNav")?.classList.add("hidden");$("#modalImage").src=b.dataset.material;$("#imageModal").classList.remove("hidden");});
+    }
     const originals = Object.fromEntries(m.steps || []);
-    const plan = currentMission === 6 ? [
+    const plan = currentMission === 3 ? [
+      ["TEAM WORK","PLAN","Choose your team roles for today. Decide who does what. Share the four card packs. Two children read one pack together in a team of five.","ui-teamwork.png","ui-think.png"],
+      ["INDIVIDUAL / PARTNER WORK","READ & THINK","Read your two clues carefully. Think about which pictures fit.","ui-individual-work-girl.png","ui-read.png"],
+      ["TEAM WORK","SHARE & WORK TOGETHER","Share your clues. Listen to each other. Tick the right pictures and cross out the wrong pictures. Finished? Try Speedy Sleigh!","ui-teamwork.png","ui-share.png","feast"],
+      ["TEAM WORK","CHECK","Check your answers together. Ask for the Solution Card.","ui-teamwork.png","ui-check.png","feast"],
+      ["TEAM WORK","GET YOUR CLUE","After checking, ask for your Final Code Card. Look at all the MUST pictures, even the crossed-out ones. Find your team number.","ui-teamwork.png","ui-read.png","feast"]
+    ] : currentMission === 6 ? [
       ["TEAM WORK","PLAN","Decide who takes which task.","ui-teamwork.png","ui-think.png"],
       ["TEAM WORK","LOOK & THINK",[originals.LOOK,originals.THINK].filter(Boolean).join(" "),"ui-teamwork.png","ui-think.png"],
       ["TEAM WORK","SOLVE & CHECK",[originals.SOLVE,originals.CHECK].filter(Boolean).join(" "),"ui-teamwork.png","ui-check.png"]
@@ -233,8 +256,8 @@
       ["INDIVIDUAL WORK","READ & THINK",[originals.READ,originals.THINK||"Think about what you have to do."].filter(Boolean).join(" "),"ui-individual-work-girl.png","ui-read.png"],
       ["TEAM WORK","SHARE & WORK TOGETHER",[originals.SHARE,originals.DO||"Work together.",originals.CHECK].filter(Boolean).join(" "),"ui-teamwork.png","ui-share.png"]
     ];
-    plan.push(["TEAM WORK","REFLECTION","Reflect on your teamwork. ICH – DU – WIR.","ui-teamwork.png","ui-reflect.png","entry"],["CLASS WORK","PRESENT","Present your results. Share your team reflection.","ui-class-work.png","ui-read.png","present"]);
-    $("#stepsRow").innerHTML=plan.map(([social,action,text,picture,icon,mode],i)=>`<div class="step-card step"><span class="num">${i+1}</span><div class="step-icons"><img src="${picture}" alt=""><img src="${icon}" alt=""></div><b>${social}</b><strong>${action}</strong><p>${text}</p>${mode==="entry"?'<button type="button" class="garden-link primary" data-garden="entry">TOGETHER WE GROW!</button><button type="button" class="garden-link primary puzzle-link" data-puzzle="open">OUR TEAM REFLECTION PUZZLE</button>':mode==="present"?'<button type="button" class="garden-link primary" data-garden="present">WHOVILLE PRESENTS</button><button type="button" class="garden-link primary garden-results" data-garden="results">OUR GROWING JOURNEY</button>':''}</div>`).join("");
+    plan.push(["TEAM WORK","REFLECTION",currentMission===3?"Use your reflection puzzle. Reflect on your teamwork and choose a team goal. Reflect on your reading.":"Reflect on your teamwork. ICH – DU – WIR.","ui-teamwork.png","ui-reflect.png","entry"],["CLASS WORK","PRESENT",currentMission===3?"Present one right picture. Read your clues aloud and tell us your team number. Share your team reflection.":"Present your results. Share your team reflection.","ui-class-work.png","ui-read.png","present"]);
+    $("#stepsRow").innerHTML=plan.map(([social,action,text,picture,icon,mode],i)=>`<div class="step-card step"><span class="num">${i+1}</span><div class="step-icons"><img src="${picture}" alt=""><img src="${icon}" alt=""></div><b>${social}</b><strong>${action}</strong><p>${text}</p>${mode==="feast"?'<button type="button" class="garden-link primary feast-link">MARK THE PICTURES</button>':mode==="entry"?'<button type="button" class="garden-link primary" data-garden="entry">TOGETHER WE GROW!</button><button type="button" class="garden-link primary puzzle-link" data-puzzle="open">OUR TEAM REFLECTION PUZZLE</button>':mode==="present"?'<button type="button" class="garden-link primary" data-garden="present">WHOVILLE PRESENTS</button>'+(currentMission===3?'<button type="button" class="garden-link primary feast-link">MARK THE PICTURES</button>':'')+'<button type="button" class="garden-link primary garden-results" data-garden="results">OUR GROWING JOURNEY</button>':''}</div>`).join("");
     decorateWorkPlan();
     setupPhaseControls();
     show("task");
@@ -462,7 +485,10 @@
   const mapCard = ["mission2-map.jpg","Whoville Map"], clues = ["mission2-clues.jpg","Clue Cards"];
   const picture1 = ["mission2-pictures-1.jpg","Picture Sheet 1"], picture2 = ["mission2-pictures-2.jpg","Picture Sheet 2"];
   const finalCard = ["mission2-final-code.jpg","Final Code Card"];
+  const feastImage=["mission3-feast.png","Christmas Feast picture"], must1=["mission3-clues-1.png","MUST Clue Cards · 1"], must2=["mission3-clues-2.png","MUST Clue Cards · 2"], speedy=["mission3-clues-3.png","Speedy Sleigh · extra"], feastCode=["mission3-code-cards.png","Final Code Cards"];
+  const packs=Array.from({length:4},(_,i)=>[`mission3-pack-${i+1}.png`,`MUST · Card pack ${i+1}`]);
   const stepMaterials = {
+    3:[[roleCard,...trackerMaterials,...packs],[...packs],[feastImage,...packs,speedy],[feastImage],[feastCode,feastImage],reflectionPuzzleCards,[feastImage,...packs,feastCode]],
     1: [[roleCard],[roleCard],[roleCard,board4,board5,scissors,glue],[],[moderation]],
     2: [[roleCard,...trackerMaterials],[clues],[clues],[mapCard,picture1,picture2,scissors,glue],[finalCard,mapCard],[moderation],[mapCard,clues],[moderation]]
   };
@@ -520,7 +546,7 @@
   const materialModal=document.createElement("div");
   materialModal.className="modal hidden"; materialModal.id="stepMaterialModal";
   materialModal.setAttribute("role","dialog"); materialModal.setAttribute("aria-modal","true"); materialModal.setAttribute("aria-labelledby","stepMaterialTitle");
-  materialModal.innerHTML='<div class="modal-card step-material-view"><button type="button" class="modal-close" aria-label="Close material">×</button><h2 id="stepMaterialTitle"></h2><div class="material-gallery-nav"><button type="button" data-material-prev aria-label="Previous material">←</button><span id="materialCounter"></span><button type="button" data-material-next aria-label="Next material">→</button></div><div class="material-scroll"><img alt="" draggable="false"></div><div class="material-gallery-bottom"><div class="material-zoom-controls"><button type="button" data-z="-1">−</button><button type="button" data-z="0">100%</button><button type="button" data-z="1">+</button></div><button type="button" class="primary mission-back step-material-back">← BACK</button></div><p class="material-hint">Swipe left or right · Wischen</p></div>';
+  materialModal.innerHTML='<div class="modal-card step-material-view"><button type="button" class="modal-close" aria-label="Close material">×</button><h2 id="stepMaterialTitle"></h2><div class="material-gallery-nav"><button type="button" data-material-prev aria-label="Previous material">←</button><span id="materialCounter"></span><button type="button" data-material-next aria-label="Next material">→</button></div><div class="material-scroll"><img alt="" draggable="false"></div><div class="material-gallery-bottom"><button type="button" class="primary feast-link" id="materialMarkFeast" hidden>MARK THE PICTURES</button><div class="material-zoom-controls"><button type="button" data-z="-1">−</button><button type="button" data-z="0">100%</button><button type="button" data-z="1">+</button></div><button type="button" class="primary mission-back step-material-back">← BACK</button></div><p class="material-hint">Swipe left or right · Wischen</p></div>';
   document.body.append(materialModal);
   let materialReturn=null, zoom=1, gallery=[], galleryIndex=0, touchStart=null, galleryKey=null;
   function refreshMiniGallery(group){if(!group)return;const buttons=[...group.querySelectorAll(".step-material-button")];if(!buttons.length)return;const i=Math.max(0,Math.min(buttons.length-1,materialPositions.get(group.dataset.galleryKey)||0));buttons.forEach((b,j)=>b.hidden=j!==i);const counter=group.querySelector(".mini-gallery-count");if(counter)counter.textContent=`${i+1} / ${buttons.length}`;const prev=group.querySelector('[data-mini-dir="-1"]'),next=group.querySelector('[data-mini-dir="1"]');if(prev)prev.disabled=i===0;if(next)next.disabled=i===buttons.length-1;}
@@ -535,7 +561,7 @@
   const scrollArea=materialModal.querySelector(".material-scroll");
   function setZoom(z){zoom=Math.max(1,Math.min(4,z));const img=scrollArea.querySelector("img");img.style.width=(zoom*100)+"%";img.style.maxWidth="none";img.style.maxHeight=zoom===1?"100%":"none";img.style.height=zoom===1?"100%":"auto";scrollArea.classList.toggle("zoomed",zoom>1);materialModal.querySelector('[data-z="0"]').textContent=Math.round(zoom*100)+"%";if(zoom===1){scrollArea.scrollTop=0;scrollArea.scrollLeft=0;}}
   function itemOf(button){return {src:button.dataset.src||button.dataset.material||button.dataset.image,label:button.dataset.label||button.textContent.trim()||button.querySelector("img")?.alt||"Material"};}
-  function showMaterial(index){if(index<0||index>=gallery.length)return;galleryIndex=index;rememberMaterial(galleryKey,index);const item=gallery[index];materialModal.querySelector("h2").textContent=item.label;const image=scrollArea.querySelector("img");image.src=item.src;image.alt=item.label;setZoom(1);$("#materialCounter").textContent=`${index+1} / ${gallery.length}`;materialModal.querySelector("[data-material-prev]").disabled=index===0;materialModal.querySelector("[data-material-next]").disabled=index===gallery.length-1;materialModal.querySelector(".material-hint").hidden=gallery.length<2;}
+  function showMaterial(index){if(index<0||index>=gallery.length)return;galleryIndex=index;rememberMaterial(galleryKey,index);const item=gallery[index];materialModal.querySelector("#materialMarkFeast").hidden=item.src!=="mission3-feast.png";materialModal.querySelector("h2").textContent=item.label;const image=scrollArea.querySelector("img");image.src=item.src;image.alt=item.label;setZoom(1);$("#materialCounter").textContent=`${index+1} / ${gallery.length}`;materialModal.querySelector("[data-material-prev]").disabled=index===0;materialModal.querySelector("[data-material-next]").disabled=index===gallery.length-1;materialModal.querySelector(".material-hint").hidden=gallery.length<2;}
   function closeStepMaterial(){materialModal.classList.add("hidden");scrollArea.querySelector("img").removeAttribute("src");const returnButton=materialReturn?.closest(".step-material-icons")?.querySelector(".step-material-button:not([hidden])")||materialReturn;returnButton?.focus({preventScroll:true});materialReturn=null;galleryKey=null;}
   function openMaterials(button){const group=button.closest(".step-material-icons");if(!group)return;const candidates=[...group.querySelectorAll(".step-material-button")];gallery=candidates.map(itemOf).filter(x=>x.src);if(!gallery.length)return;galleryKey=group.dataset.galleryKey;materialReturn=button;$("#imageModal").classList.add("hidden");materialModal.classList.remove("hidden");showMaterial(Math.max(0,candidates.indexOf(button)));materialModal.querySelector(".modal-close").focus();}
   document.addEventListener("click",e=>{const button=e.target.closest(".step-material-button");if(!button)return;e.preventDefault();openMaterials(button);});
@@ -553,10 +579,11 @@
   document.addEventListener("keydown",e=>{if(!materialModal.classList.contains("hidden")){if(e.key==="Escape"){e.preventDefault();closeStepMaterial();}if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();showMaterial(galleryIndex+(e.key==="ArrowRight"?1:-1));}}else if(e.key==="Escape"&&!focusModal.classList.contains("hidden")){e.preventDefault();closeFocus();}});
   decorateWorkPlan();
 
-  document.addEventListener("click", e=>{const b=e.target.closest(".garden-link:not(.puzzle-link)");if(!b)return;selectPhase(b.dataset.garden==="entry"?3:4,false); if(b.dataset.garden==="entry"){openGarden();}else if(b.dataset.garden==="present"){stopGardenMusic();location.href=`present.html?mission=${currentMission}`;}else{location.href=`reflection.html?mission=${currentMission}&view=${b.dataset.garden}&return=1`;}});
-  document.addEventListener("click",e=>{const b=e.target.closest(".phase-card-control");if(!b)return;selectPhase(Number(b.dataset.phaseStep),true);if(b.dataset.phaseAction==="music"){if(gardenMusic.paused)startGardenMusic().catch(()=>{const st=$("#phaseSoundStatus");if(st)st.textContent="Bitte Musik erneut starten.";});else{stopGardenMusic();closeFocus();selectPhase(4,true);}syncMusicButtons();}else if(b.dataset.phaseAction==="present"){stopGardenMusic();closeFocus();}else playPhaseChime();});
+  document.addEventListener("click", e=>{const b=e.target.closest(".garden-link:not(.puzzle-link):not(.feast-link)");if(!b)return;selectPhase(b.dataset.garden==="entry"?reflectionPhase():presentPhase(),false); if(b.dataset.garden==="entry"){openGarden();}else if(b.dataset.garden==="present"){stopGardenMusic();location.href=`present.html?mission=${currentMission}`;}else{location.href=`reflection.html?mission=${currentMission}&view=${b.dataset.garden}&return=1`;}});
+  document.addEventListener("click",e=>{const b=e.target.closest(".phase-card-control");if(!b)return;selectPhase(Number(b.dataset.phaseStep),true);if(b.dataset.phaseAction==="music"){if(gardenMusic.paused)startGardenMusic().catch(()=>{const st=$("#phaseSoundStatus");if(st)st.textContent="Bitte Musik erneut starten.";});else{stopGardenMusic();closeFocus();selectPhase(presentPhase(),true);}syncMusicButtons();}else if(b.dataset.phaseAction==="present"){stopGardenMusic();closeFocus();}else playPhaseChime();});
+  let feastFrame=null;document.addEventListener("click",e=>{if(!e.target.closest(".feast-link")||feastFrame)return;feastFrame=document.createElement("iframe");feastFrame.title="Mark the Christmas Feast pictures";feastFrame.src="mission3-feast-board.html";feastFrame.style.cssText="position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147483000;background:#faf5e8";document.body.append(feastFrame);});window.addEventListener("message",e=>{if(feastFrame&&e.source===feastFrame.contentWindow&&e.origin===location.origin&&e.data?.type==="closeFeastBoard"){feastFrame.remove();feastFrame=null;}});
   $("#teacherResetModal .teacher-reset-actions")?.insertAdjacentHTML("beforeend", '<button type="button" id="gardenAdmin">REFLECTION OVERVIEW</button>');
   $("#gardenAdmin")?.addEventListener("click",()=>location.href="reflection.html?mission=3&view=teacher");
   renderWords("decorations", "#wordGrid");
-  const resume=Number(new URLSearchParams(location.search).get("resume")); if(resume>=3&&resume<=6&&unlocked().has(resume)){openMission(resume);if(resume===6){finalPart=2;storyAudio.src=SITE_DATA.missions[6].secondAudio;$("#storyImage").src=SITE_DATA.missions[6].secondImage;$("#storyMissionLabel").textContent="MISSION 6 · FINALE · PART 2";}showListening();let remembered=0;try{remembered=Number(sessionStorage.getItem("whovillePhase"+resume))||0}catch{}phaseIndex=new URLSearchParams(location.search).get("phase")==="present"?4:remembered;showTask();selectPhase(phaseIndex,true);history.replaceState(null,"",location.pathname);}
+  const resume=Number(new URLSearchParams(location.search).get("resume")); if(resume>=3&&resume<=6&&unlocked().has(resume)){openMission(resume);if(resume===6){finalPart=2;storyAudio.src=SITE_DATA.missions[6].secondAudio;$("#storyImage").src=SITE_DATA.missions[6].secondImage;$("#storyMissionLabel").textContent="MISSION 6 · FINALE · PART 2";}showListening();let remembered=0;try{remembered=Number(sessionStorage.getItem("whovillePhase"+resume))||0}catch{}phaseIndex=new URLSearchParams(location.search).get("phase")==="present"?presentPhase():remembered;showTask();selectPhase(phaseIndex,true);history.replaceState(null,"",location.pathname);}
 })();
