@@ -14,6 +14,30 @@
   const listeningQuestions = {1:"Does the Grinch like Christmas?",2:"What are the Whos hanging up?",3:"What do the Whos eat at Christmas?",4:"What do the Whos do together?",5:"What does the Grinch make?",6:"Who is the Grinch’s reindeer?"};
   const categoryTitles = {decorations:"Christmas Decorations",food:"Christmas Food and Drinks",santa:"Santa Claus"};
   let musicOn = false;
+  let phaseIndex = 0;
+  const phaseChime = new Audio("phase-signal.mp3");
+  phaseChime.preload = "auto";
+  function playPhaseChime() {
+    const message=$("#storySignalStatus");if(message)message.textContent="";const phaseMessage=$("#phaseSoundStatus");if(phaseMessage)phaseMessage.textContent="";
+    phaseChime.pause(); phaseChime.currentTime = 0;
+    phaseChime.play().catch(() => { const status = $("#phaseSoundStatus"); if(status) status.textContent = "Tap SIGNAL to try again."; const storyStatus=$("#storySignalStatus");if(storyStatus&&$("#screen-story")?.classList.contains("active"))storyStatus.textContent="Tap the bell to start talking."; });
+  }
+  function quietChime(){phaseChime.pause();phaseChime.currentTime=0;}
+  function phaseCards(){return [...document.querySelectorAll("#screen-task #stepsRow .step")];}
+  function selectPhase(i,scroll=true){
+    const cards=phaseCards();if(!cards.length)return;
+    phaseIndex=Math.max(0,Math.min(cards.length-1,i));
+    cards.forEach((card,j)=>{card.classList.toggle("current-phase",j===phaseIndex); if(j===phaseIndex)card.setAttribute("aria-current","step");else card.removeAttribute("aria-current");});
+    const label=$("#phaseNow");if(label) label.textContent=`${phaseIndex+1} · ${cards[phaseIndex].querySelector("strong")?.textContent||"WORK"}`;
+    const prev=$("#phasePrev"),next=$("#phaseNext");if(prev)prev.disabled=phaseIndex===0;if(next){next.disabled=phaseIndex===cards.length-1;next.textContent=cards[phaseIndex+1]?.querySelector("strong")?.textContent==="REFLECTION"?"NEXT · REFLECTION ♫":"NEXT →";}
+    try{sessionStorage.setItem("whovillePhase"+currentMission,String(phaseIndex));}catch{}
+    if(scroll){const wrap=cards[phaseIndex].closest(".timeline-wrap"),r=cards[phaseIndex].getBoundingClientRect(),w=wrap.getBoundingClientRect();wrap.scrollTo({left:wrap.scrollLeft+r.left-w.left-(w.width-r.width)/2,behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});}
+  }
+  function setupPhaseControls(){
+    let bar=$("#phaseControls"); if(!bar){bar=document.createElement("div");bar.id="phaseControls";bar.className="phase-controls";bar.innerHTML='<div class="phase-current"><span>CURRENT STEP</span><strong id="phaseNow"></strong><small id="phaseSoundStatus" role="status"></small></div><div class="phase-buttons"><button type="button" id="phasePrev">← BACK</button><button type="button" id="phaseSignal">🔔 SIGNAL</button><button type="button" id="phaseNext">NEXT →</button></div>';$("#screen-task .timeline-wrap").before(bar);$("#phasePrev").onclick=()=>selectPhase(phaseIndex-1);$("#phaseSignal").onclick=playPhaseChime;$("#phaseNext").onclick=()=>{const cards=phaseCards();if(phaseIndex>=cards.length-1)return;const next=cards[phaseIndex+1].querySelector("strong")?.textContent;const old=cards[phaseIndex].querySelector("strong")?.textContent;selectPhase(phaseIndex+1);if(next==="REFLECTION"){location.href=`reflection.html?mission=${currentMission}&view=entry&return=1`;}else if(old!=="REFLECTION")playPhaseChime();};}
+    bar.classList.toggle("hidden",currentMission<3);if(currentMission>=3)selectPhase(phaseIndex,false);
+  }
+
 
   const storeKey = "whovilleUnlockedMissions";
 
@@ -47,6 +71,7 @@
     $("#floatingHome")?.classList.toggle("hidden", name === "home");
 
     stopAudio();
+    quietChime();
     if (window.speechSynthesis) window.speechSynthesis.cancel();
     window.scrollTo(0,0);
     document.querySelector(".screen.active")?.scrollTo(0,0);
@@ -59,6 +84,7 @@
 
   function openMission(n) {
     currentMission = n;
+    phaseIndex = 0;
     finalPart = 1;
     const m = SITE_DATA.missions[n];
     $("#storyMissionLabel").textContent = `MISSION ${n} · ${m.name.toUpperCase()}`;
@@ -173,6 +199,7 @@
       ];
       $("#stepsRow").innerHTML = steps.map(([social, action, text, image, icon], i) => `<div class="step-card step"><span class="num">${i+1}</span><div class="decorate-icons"><img src="${image}" alt=""><img src="${icon}" alt=""></div><b>${social}</b><strong>${action}</strong><p>${text}</p></div>`).join("");
       decorateWorkPlan();
+      setupPhaseControls();
       show("task");
       return;
     }
@@ -180,12 +207,20 @@
     $("#needItems").innerHTML = (m.needs || [])
       .filter(([i,t]) => !/^your team$/i.test(String(t).trim())).map(([i, t]) => `<div>${i} <b>${t}</b></div>`)
       .join("");
-    const baseSteps = (m.steps || []).filter(([a,t]) => !/reflect|present/i.test(String(a)));
-    const ending = [["TEAM WORK – REFLECTION","Reflect on your teamwork. ICH – DU – WIR."],["CLASS WORK – PRESENT","Present your results."],["CLASS WORK – REFLECTION","Share your team reflection."]];
-    const plan = currentMission >= 3 ? [...baseSteps,...ending] : (m.steps || []);
-    const actions = {READ:["INDIVIDUAL WORK","ui-individual-work-girl.png","ui-read.png"],THINK:[currentMission===6?"TEAM WORK":"INDIVIDUAL WORK",currentMission===6?"ui-teamwork.png":"ui-individual-work-girl.png","ui-think.png"],SHARE:["TEAM WORK","ui-teamwork.png","ui-share.png"],DO:["TEAM WORK","ui-teamwork.png","ui-think.png"],LOOK:["TEAM WORK","ui-teamwork.png","ui-think.png"],SOLVE:["TEAM WORK","ui-teamwork.png","ui-think.png"],CHECK:["TEAM WORK","ui-teamwork.png","ui-check.png"]};
-    $("#stepsRow").innerHTML = plan.map(([a,t],i)=>{const end=currentMission>=3?i-(plan.length-3):-1;const [social,picture,icon]=end>=0?[end===0?"TEAM WORK":"CLASS WORK",end===0?"ui-teamwork.png":"ui-class-work.png",end===1?"ui-read.png":"ui-reflect.png"]:(actions[a]||["TEAM WORK","ui-teamwork.png","ui-think.png"]);return `<div class="step-card step"><span class="num">${i+1}</span><div class="step-icons"><img src="${picture}" alt=""><img src="${icon}" alt=""></div><b>${social}</b><strong>${end>=0?["REFLECTION","PRESENT","REFLECTION"][end]:a}</strong><p>${t}</p>${end>=0?`<button type="button" class="garden-link primary" data-garden="${["entry","present","results"][end]}">${["TOGETHER WE GROW!","WHOVILLE PRESENTS","OUR GROWING JOURNEY"][end]}</button>`:""}</div>`}).join("");
+    const originals = Object.fromEntries(m.steps || []);
+    const plan = currentMission === 6 ? [
+      ["TEAM WORK","PLAN","Decide who takes which task.","ui-teamwork.png","ui-think.png"],
+      ["TEAM WORK","LOOK & THINK",[originals.LOOK,originals.THINK].filter(Boolean).join(" "),"ui-teamwork.png","ui-think.png"],
+      ["TEAM WORK","SOLVE & CHECK",[originals.SOLVE,originals.CHECK].filter(Boolean).join(" "),"ui-teamwork.png","ui-check.png"]
+    ] : [
+      ["TEAM WORK","PLAN","Decide who takes which task.","ui-teamwork.png","ui-think.png"],
+      ["INDIVIDUAL WORK","READ & THINK",[originals.READ,originals.THINK||"Think about what you have to do."].filter(Boolean).join(" "),"ui-individual-work-girl.png","ui-read.png"],
+      ["TEAM WORK","SHARE & WORK TOGETHER",[originals.SHARE,originals.DO||"Work together.",originals.CHECK].filter(Boolean).join(" "),"ui-teamwork.png","ui-share.png"]
+    ];
+    plan.push(["TEAM WORK","REFLECTION","Reflect on your teamwork. ICH – DU – WIR.","ui-teamwork.png","ui-reflect.png","entry"],["CLASS WORK","PRESENT","Present your results. Share your team reflection.","ui-class-work.png","ui-read.png","present"]);
+    $("#stepsRow").innerHTML=plan.map(([social,action,text,picture,icon,mode],i)=>`<div class="step-card step"><span class="num">${i+1}</span><div class="step-icons"><img src="${picture}" alt=""><img src="${icon}" alt=""></div><b>${social}</b><strong>${action}</strong><p>${text}</p>${mode==="entry"?'<button type="button" class="garden-link primary" data-garden="entry">TOGETHER WE GROW!</button>':mode==="present"?'<button type="button" class="garden-link primary" data-garden="present">WHOVILLE PRESENTS</button><button type="button" class="garden-link primary garden-results" data-garden="results">OUR GROWING JOURNEY</button>':''}</div>`).join("");
     decorateWorkPlan();
+    setupPhaseControls();
     show("task");
   }
 
@@ -291,6 +326,9 @@
     storyAudio.play().catch(() => {});
   });
 
+  $("#storyTalkSignal")?.addEventListener("click",()=>{stopAudio(); if(window.speechSynthesis) window.speechSynthesis.cancel();playPhaseChime();});
+  // When the story ends, signal the listening-to-speaking transition. Manual button remains available on Safari.
+  storyAudio?.addEventListener("ended",()=>{if($("#screen-story")?.classList.contains("active")&&storyPhase==="listen")playPhaseChime();});
   function showListening() {
     storyPhase = "listen";
     $("#storyLook").classList.add("hidden");
@@ -412,7 +450,7 @@
   };
   function addStepMaterials(card,n) {
     const mission = card.closest("#screen-mission1") ? 1 : currentMission;
-    const items = stepMaterials[mission]?.[n-1] || (mission>=3 && (n===5||n===7) ? [moderation] : []);
+    const items = stepMaterials[mission]?.[n-1] || (mission>=3 ? (n===1?[roleCard,...trackerMaterials]:n===4?[moderation]:[]) : []);
     const footer = document.createElement("div"); footer.className = "step-material-footer";
     const icons = document.createElement("div"); icons.className = "step-material-icons";
     items.forEach(([src,label])=>{
@@ -475,9 +513,9 @@
   document.addEventListener("keydown",e=>{if(e.key!=="Escape")return; if(!materialModal.classList.contains("hidden")){e.preventDefault();closeStepMaterial();}else if(!focusModal.classList.contains("hidden")){e.preventDefault();closeFocus();}});
   decorateWorkPlan();
 
-  document.addEventListener("click", e=>{const b=e.target.closest(".garden-link");if(!b)return; if(b.dataset.garden==="present"){location.href=`present.html?mission=${currentMission}`;}else{location.href=`reflection.html?mission=${currentMission}&view=${b.dataset.garden}&return=1`;}});
+  document.addEventListener("click", e=>{const b=e.target.closest(".garden-link");if(!b)return;selectPhase(b.dataset.garden==="entry"?3:4,false); if(b.dataset.garden==="present"){location.href=`present.html?mission=${currentMission}`;}else{location.href=`reflection.html?mission=${currentMission}&view=${b.dataset.garden}&return=1`;}});
   $("#teacherResetModal .teacher-reset-actions")?.insertAdjacentHTML("beforeend", '<button type="button" id="gardenAdmin">REFLECTION OVERVIEW</button>');
   $("#gardenAdmin")?.addEventListener("click",()=>location.href="reflection.html?mission=3&view=teacher");
   renderWords("decorations", "#wordGrid");
-  const resume=Number(new URLSearchParams(location.search).get("resume")); if(resume>=3&&resume<=6&&unlocked().has(resume)){openMission(resume);if(resume===6){finalPart=2;storyAudio.src=SITE_DATA.missions[6].secondAudio;$("#storyImage").src=SITE_DATA.missions[6].secondImage;$("#storyMissionLabel").textContent="MISSION 6 · FINALE · PART 2";}showListening();showTask();history.replaceState(null,"",location.pathname);}
+  const resume=Number(new URLSearchParams(location.search).get("resume")); if(resume>=3&&resume<=6&&unlocked().has(resume)){openMission(resume);if(resume===6){finalPart=2;storyAudio.src=SITE_DATA.missions[6].secondAudio;$("#storyImage").src=SITE_DATA.missions[6].secondImage;$("#storyMissionLabel").textContent="MISSION 6 · FINALE · PART 2";}showListening();let remembered=0;try{remembered=Number(sessionStorage.getItem("whovillePhase"+resume))||0}catch{}phaseIndex=new URLSearchParams(location.search).get("phase")==="present"?4:remembered;showTask();selectPhase(phaseIndex,true);history.replaceState(null,"",location.pathname);}
 })();
