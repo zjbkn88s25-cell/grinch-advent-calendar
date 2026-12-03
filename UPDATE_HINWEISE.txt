@@ -1,11 +1,1 @@
-WHOVILLE – MISSION 3: THE CHRISTMAS FEAST IN WHO-VILLE
-
-Alle Dateien dieses Pakets in den Ordner des bestehenden GitHub-Pages-Projekts hochladen. Gleichnamige Dateien ersetzen; alle anderen Dateien behalten. Das Paket ist ein kumulatives Update, kein vollständiger Ersatz der Website. Es enthält die vorherigen Garten-, Musik-, Wischgalerie- und Puzzle-Updates.
-
-Mission 3: PLAN (Teamrollen heute wählen; vier Kartenpakete), READ & THINK, SHARE & WORK TOGETHER, CHECK, GET YOUR CLUE, REFLECTION, PRESENT; anschließend FIND THE NEXT MISSION. Unter PRESENT ist Our Growing Journey integriert. Code für Mission 4 bleibt 35716.
-
-MARK THE PICTURES: 20 anklickbare Bereiche, rote Kreuze / grüne Haken / Entfernen / Undo / Reset / Markierungen ausblenden / Zoom. Markierungen bleiben innerhalb der Browsersitzung erhalten, bis sie zurückgesetzt werden. Es gibt keine automatische Lösungsprüfung.
-
-Wimmelbild: Bild aus der Original-PPTX, Nummerierung digital anhand der freigegebenen Fotovorlage ergänzt. MUST-Clue-Cards und Speedy Sleigh aus der originalen PPTX; Final Code Cards aus der finalen PNG. Solution Card und Tip Card waren in der Übergabe noch nicht final vorhanden; sie werden weiterhin analog von der Lehrkraft ausgegeben und sind nicht als fertige Karte in diesem Update enthalten. Der bisherige Hörauftrag bleibt vorläufig erhalten, weil der Bilderbuchabschnitt noch nicht endgültig abgestimmt ist.
-
-Die vorhandenen Story-Bilder, Story-Audios, alten Rollen- und Missionsmaterialien bleiben im Repository. Teamdaten und Missionsfreischaltung bleiben im bisherigen Browser-Speicher.
+Gesamtupdate Mission 3: alle Dateien außer dieser Anleitung ins bestehende Repository hochladen. Gleichnamige ersetzen. PRESENT & CHECK enthält alle Originalkarten, interaktive Markierungen, CHECK und digitale Final Code Cards. MUST vollständig markieren; Speedy freiwillig. Andere Missionen und Speicher bleiben unverändert. Kein fertiger Code wird angezeigt.

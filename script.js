@@ -28,8 +28,8 @@
   gardenMusic.addEventListener("play",syncMusicButtons); gardenMusic.addEventListener("pause",syncMusicButtons);
   function stopGardenMusic(){gardenMusic.pause();gardenMusic.currentTime=0;}
   function startGardenMusic(){music.pause();stopAudio();quietChime();return gardenMusic.play();}
-  function reflectionPhase(){return currentMission===3?5:3;}
-  function presentPhase(){return currentMission===3?6:4;}
+  function reflectionPhase(){return 3;}
+  function presentPhase(){return 4;}
   function closeGarden(finish=false){stopGardenMusic(); if(gardenFrame){gardenFrame.remove();gardenFrame=null;} if(finish){closeFocus();selectPhase(presentPhase(),true);}}
   function openGarden(){selectPhase(reflectionPhase(),false); if(gardenFrame)return;gardenFrame=document.createElement("iframe");gardenFrame.className="garden-frame";gardenFrame.title="Together we grow!";gardenFrame.allow="autoplay";gardenFrame.src=`reflection.html?mission=${currentMission}&view=entry&return=1&embedded=1`;document.body.append(gardenFrame);}
   window.whovilleGardenAudio={start:startGardenMusic,stop:stopGardenMusic,playing:()=>!gardenMusic.paused,volume:v=>{gardenMusic.volume=v},finish:()=>closeGarden(true),back:()=>closeGarden(false)};
@@ -244,9 +244,7 @@
     const plan = currentMission === 3 ? [
       ["TEAM WORK","PLAN","Choose your team roles for today. Decide who does what. Share the four card packs. Two children read one pack together in a team of five.","ui-teamwork.png","ui-think.png"],
       ["INDIVIDUAL / PARTNER WORK","READ & THINK","Read your two clues carefully. Think about which pictures fit.","ui-individual-work-girl.png","ui-read.png"],
-      ["TEAM WORK","SHARE & WORK TOGETHER","Share your clues. Listen to each other. Tick the right pictures and cross out the wrong pictures. Finished? Try Speedy Sleigh!","ui-teamwork.png","ui-share.png","feast"],
-      ["TEAM WORK","CHECK","Check your answers together. Ask for the Solution Card.","ui-teamwork.png","ui-check.png","feast"],
-      ["TEAM WORK","GET YOUR CLUE","After checking, ask for your Final Code Card. Look at all the MUST pictures, even the crossed-out ones. Find your team number.","ui-teamwork.png","ui-read.png","feast"]
+      ["TEAM WORK","SHARE & WORK TOGETHER","Share your clues. Listen to each other. Tick the right pictures and cross out the wrong pictures. Finished? Try Speedy Sleigh!","ui-teamwork.png","ui-share.png","feast"]
     ] : currentMission === 6 ? [
       ["TEAM WORK","PLAN","Decide who takes which task.","ui-teamwork.png","ui-think.png"],
       ["TEAM WORK","LOOK & THINK",[originals.LOOK,originals.THINK].filter(Boolean).join(" "),"ui-teamwork.png","ui-think.png"],
@@ -256,8 +254,8 @@
       ["INDIVIDUAL WORK","READ & THINK",[originals.READ,originals.THINK||"Think about what you have to do."].filter(Boolean).join(" "),"ui-individual-work-girl.png","ui-read.png"],
       ["TEAM WORK","SHARE & WORK TOGETHER",[originals.SHARE,originals.DO||"Work together.",originals.CHECK].filter(Boolean).join(" "),"ui-teamwork.png","ui-share.png"]
     ];
-    plan.push(["TEAM WORK","REFLECTION",currentMission===3?"Use your reflection puzzle. Reflect on your teamwork and choose a team goal. Reflect on your reading.":"Reflect on your teamwork. ICH – DU – WIR.","ui-teamwork.png","ui-reflect.png","entry"],["CLASS WORK","PRESENT",currentMission===3?"Present one right picture. Read your clues aloud and tell us your team number. Share your team reflection.":"Present your results. Share your team reflection.","ui-class-work.png","ui-read.png","present"]);
-    $("#stepsRow").innerHTML=plan.map(([social,action,text,picture,icon,mode],i)=>`<div class="step-card step"><span class="num">${i+1}</span><div class="step-icons"><img src="${picture}" alt=""><img src="${icon}" alt=""></div><b>${social}</b><strong>${action}</strong><p>${text}</p>${mode==="feast"?'<button type="button" class="garden-link primary feast-link">MARK THE PICTURES</button>':mode==="entry"?'<button type="button" class="garden-link primary" data-garden="entry">TOGETHER WE GROW!</button><button type="button" class="garden-link primary puzzle-link" data-puzzle="open">OUR TEAM REFLECTION PUZZLE</button>':mode==="present"?'<button type="button" class="garden-link primary" data-garden="present">WHOVILLE PRESENTS</button>'+(currentMission===3?'<button type="button" class="garden-link primary feast-link">MARK THE PICTURES</button>':'')+'<button type="button" class="garden-link primary garden-results" data-garden="results">OUR GROWING JOURNEY</button>':''}</div>`).join("");
+    plan.push(["TEAM WORK","REFLECTION",currentMission===3?"Use your reflection puzzle. Reflect on your teamwork and choose a team goal. Reflect on your reading.":"Reflect on your teamwork. ICH – DU – WIR.","ui-teamwork.png","ui-reflect.png","entry"],["CLASS WORK",currentMission===3?"PRESENT & CHECK":"PRESENT",currentMission===3?"Read your clues aloud. Mark the pictures. Check together and find the next code.":"Present your results. Share your team reflection.","ui-class-work.png","ui-read.png","present"]);
+    $("#stepsRow").innerHTML=plan.map(([social,action,text,picture,icon,mode],i)=>`<div class="step-card step"><span class="num">${i+1}</span><div class="step-icons"><img src="${picture}" alt=""><img src="${icon}" alt=""></div><b>${social}</b><strong>${action}</strong><p>${text}</p>${mode==="feast"?'<button type="button" class="garden-link primary feast-link">MARK THE PICTURES</button>':mode==="entry"?'<button type="button" class="garden-link primary" data-garden="entry">TOGETHER WE GROW!</button><button type="button" class="garden-link primary puzzle-link" data-puzzle="open">OUR TEAM REFLECTION PUZZLE</button>':mode==="present"?(currentMission===3?'<button type="button" class="garden-link primary" data-garden="present">PRESENT &amp; CHECK</button>':'<button type="button" class="garden-link primary" data-garden="present">WHOVILLE PRESENTS</button>')+'<button type="button" class="garden-link primary garden-results" data-garden="results">OUR GROWING JOURNEY</button>':''}</div>`).join("");
     decorateWorkPlan();
     setupPhaseControls();
     show("task");
@@ -488,7 +486,7 @@
   const feastImage=["mission3-feast.png","Christmas Feast picture"], must1=["mission3-clues-1.png","MUST Clue Cards · 1"], must2=["mission3-clues-2.png","MUST Clue Cards · 2"], speedy=["mission3-clues-3.png","Speedy Sleigh · extra"], feastCode=["mission3-code-cards.png","Final Code Cards"];
   const packs=Array.from({length:4},(_,i)=>[`mission3-pack-${i+1}.png`,`MUST · Card pack ${i+1}`]);
   const stepMaterials = {
-    3:[[roleCard,...trackerMaterials,...packs],[...packs],[feastImage,...packs,speedy],[feastImage],[feastCode,feastImage],reflectionPuzzleCards,[feastImage,...packs,feastCode]],
+    3:[[roleCard,...trackerMaterials,...packs],[...packs],[feastImage,...packs,speedy],reflectionPuzzleCards,[feastImage,...packs,speedy]],
     1: [[roleCard],[roleCard],[roleCard,board4,board5,scissors,glue],[],[moderation]],
     2: [[roleCard,...trackerMaterials],[clues],[clues],[mapCard,picture1,picture2,scissors,glue],[finalCard,mapCard],[moderation],[mapCard,clues],[moderation]]
   };
@@ -524,7 +522,7 @@
       num.classList.add("christmas-num");
       const card = num.closest(".step");
       addStepMaterials(card,n);
-      if(card.closest("#screen-task") && currentMission>=3){const action=card.querySelector("strong")?.textContent;const btn=document.createElement("button");btn.type="button";btn.className="phase-card-control";btn.dataset.phaseStep=String(n-1);btn.dataset.phaseAction=action==="REFLECTION"?"music":action==="PRESENT"?"present":"signal";btn.textContent=action==="REFLECTION"?"♫ START REFLECTION MUSIC":action==="PRESENT"?"PRESENT START":"🔔 START STEP";card.insertBefore(btn,card.querySelector(".step-material-footer"));}
+      if(card.closest("#screen-task") && currentMission>=3){const action=card.querySelector("strong")?.textContent;const btn=document.createElement("button");btn.type="button";btn.className="phase-card-control";btn.dataset.phaseStep=String(n-1);btn.dataset.phaseAction=action==="REFLECTION"?"music":action.startsWith("PRESENT")?"present":"signal";btn.textContent=action==="REFLECTION"?"♫ START REFLECTION MUSIC":action.startsWith("PRESENT")?"PRESENT START":"🔔 START STEP";card.insertBefore(btn,card.querySelector(".step-material-footer"));}
       card.classList.add("step-interactive");
       card.setAttribute("role","group");
       card.setAttribute("aria-label",`Step ${n}: ${card.querySelector("strong,b")?.textContent || "Work plan"}. Enlarge`);
@@ -579,7 +577,7 @@
   document.addEventListener("keydown",e=>{if(!materialModal.classList.contains("hidden")){if(e.key==="Escape"){e.preventDefault();closeStepMaterial();}if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();showMaterial(galleryIndex+(e.key==="ArrowRight"?1:-1));}}else if(e.key==="Escape"&&!focusModal.classList.contains("hidden")){e.preventDefault();closeFocus();}});
   decorateWorkPlan();
 
-  document.addEventListener("click", e=>{const b=e.target.closest(".garden-link:not(.puzzle-link):not(.feast-link)");if(!b)return;selectPhase(b.dataset.garden==="entry"?reflectionPhase():presentPhase(),false); if(b.dataset.garden==="entry"){openGarden();}else if(b.dataset.garden==="present"){stopGardenMusic();location.href=`present.html?mission=${currentMission}`;}else{location.href=`reflection.html?mission=${currentMission}&view=${b.dataset.garden}&return=1`;}});
+  document.addEventListener("click", e=>{const b=e.target.closest(".garden-link:not(.puzzle-link):not(.feast-link)");if(!b)return;selectPhase(b.dataset.garden==="entry"?reflectionPhase():presentPhase(),false); if(b.dataset.garden==="entry"){openGarden();}else if(b.dataset.garden==="present"){stopGardenMusic();location.href=currentMission===3?"mission3-present.html":`present.html?mission=${currentMission}`;}else{location.href=`reflection.html?mission=${currentMission}&view=${b.dataset.garden}&return=1`;}});
   document.addEventListener("click",e=>{const b=e.target.closest(".phase-card-control");if(!b)return;selectPhase(Number(b.dataset.phaseStep),true);if(b.dataset.phaseAction==="music"){if(gardenMusic.paused)startGardenMusic().catch(()=>{const st=$("#phaseSoundStatus");if(st)st.textContent="Bitte Musik erneut starten.";});else{stopGardenMusic();closeFocus();selectPhase(presentPhase(),true);}syncMusicButtons();}else if(b.dataset.phaseAction==="present"){stopGardenMusic();closeFocus();}else playPhaseChime();});
   let feastFrame=null;document.addEventListener("click",e=>{if(!e.target.closest(".feast-link")||feastFrame)return;feastFrame=document.createElement("iframe");feastFrame.title="Mark the Christmas Feast pictures";feastFrame.src="mission3-feast-board.html";feastFrame.style.cssText="position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147483000;background:#faf5e8";document.body.append(feastFrame);});window.addEventListener("message",e=>{if(feastFrame&&e.source===feastFrame.contentWindow&&e.origin===location.origin&&e.data?.type==="closeFeastBoard"){feastFrame.remove();feastFrame=null;}});
   $("#teacherResetModal .teacher-reset-actions")?.insertAdjacentHTML("beforeend", '<button type="button" id="gardenAdmin">REFLECTION OVERVIEW</button>');
