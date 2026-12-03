@@ -145,11 +145,22 @@
     }
   }
 
+  let missionWordsVisible=false;
+  function updateWordVisibility(visible){
+    missionWordsVisible=visible;
+    $("#missionWordGrid").classList.toggle("without-words",!visible);
+    $("#missionWordZoom").classList.toggle("without-words",!visible);
+    $("#withoutWords").setAttribute("aria-pressed",String(!visible));
+    $("#withWords").setAttribute("aria-pressed",String(visible));
+  }
+  $("#withoutWords").onclick=()=>updateWordVisibility(false);
+  $("#withWords").onclick=()=>updateWordVisibility(true);
+  $("#missionWordZoomClose").onclick=()=>$("#missionWordZoom").close();
   function renderWords(cat, target) {
     const grid = $(target);
     grid.innerHTML = "";
     const words = [...(SITE_DATA.vocabulary[cat] || [])];
-    if(cat==="food"&&currentMission===3) words.push(...SITE_DATA.vocabulary.decorations,["09-fireplace.webp","fireplace"]);
+
     if (cat === "decorations") {
       const existing = words.findIndex(([, word]) => word.toLowerCase().replace(/\s/g, "") === "fireplace");
       if (existing >= 0) words[existing] = ["09-fireplace.webp", "fireplace"];
@@ -173,7 +184,15 @@
         if (voice) utterance.voice = voice;
         speechSynthesis.speak(utterance);
       });
-      grid.appendChild(b);
+      if(target==="#missionWordGrid"){
+        const image=b.querySelector("img");
+        const wrap=document.createElement("span");wrap.className="word-picture";
+        image.alt="Picture card";wrap.append(image);
+        const cover=document.createElement("span");cover.className="word-cover";cover.setAttribute("aria-hidden","true");wrap.append(cover);b.append(wrap);
+        const item=document.createElement("div");item.className="mission-word-item";item.append(b);
+        const enlarge=document.createElement("button");enlarge.type="button";enlarge.className="mission-word-enlarge";enlarge.textContent="⤢";enlarge.setAttribute("aria-label","Enlarge picture card");
+        enlarge.onclick=()=>{const dialog=$("#missionWordZoom");dialog.querySelector("img").src=img;dialog.showModal();};item.append(enlarge);grid.append(item);
+      }else grid.appendChild(b);
     });
   }
 
@@ -181,6 +200,7 @@
     const m = SITE_DATA.missions[currentMission];
     $("#missionWordsTitle").textContent = categoryTitles[m.wordCategory] || m.name;
     renderWords(m.wordCategory, "#missionWordGrid");
+    updateWordVisibility(false);
     show("mission-words");
   }
 
@@ -244,7 +264,7 @@
     const plan = currentMission === 3 ? [
       ["TEAM WORK","PLAN","Choose your team roles for today. Decide who does what. Share the four card packs. Two children read one pack together in a team of five.","ui-teamwork.png","ui-think.png"],
       ["INDIVIDUAL / PARTNER WORK","READ & THINK","Read your two clues carefully. Think about which pictures fit.","ui-individual-work-girl.png","ui-read.png"],
-      ["TEAM WORK","SHARE & WORK TOGETHER","Share your clues. Listen to each other. Tick the right pictures and cross out the wrong pictures. Finished? Try Speedy Sleigh!","ui-teamwork.png","ui-share.png","feast"]
+      ["TEAM WORK","SHARE & WORK TOGETHER","Share your clues. Listen to each other. Cross out the wrong pictures. Finished? Try Speedy Sleigh!","ui-teamwork.png","ui-share.png","feast"]
     ] : currentMission === 6 ? [
       ["TEAM WORK","PLAN","Decide who takes which task.","ui-teamwork.png","ui-think.png"],
       ["TEAM WORK","LOOK & THINK",[originals.LOOK,originals.THINK].filter(Boolean).join(" "),"ui-teamwork.png","ui-think.png"],
@@ -254,7 +274,7 @@
       ["INDIVIDUAL WORK","READ & THINK",[originals.READ,originals.THINK||"Think about what you have to do."].filter(Boolean).join(" "),"ui-individual-work-girl.png","ui-read.png"],
       ["TEAM WORK","SHARE & WORK TOGETHER",[originals.SHARE,originals.DO||"Work together.",originals.CHECK].filter(Boolean).join(" "),"ui-teamwork.png","ui-share.png"]
     ];
-    plan.push(["TEAM WORK","REFLECTION",currentMission===3?"Use your reflection puzzle. Reflect on your teamwork and choose a team goal. Reflect on your reading.":"Reflect on your teamwork. ICH – DU – WIR.","ui-teamwork.png","ui-reflect.png","entry"],["CLASS WORK",currentMission===3?"PRESENT & CHECK":"PRESENT",currentMission===3?"Read your clues aloud. Mark the pictures. Check together and find the next code.":"Present your results. Share your team reflection.","ui-class-work.png","ui-read.png","present"]);
+    plan.push(["TEAM WORK","REFLECTION",currentMission===3?"Use your reflection puzzle. Reflect on your teamwork and choose a team goal. Reflect on your reading.":"Reflect on your teamwork. ICH – DU – WIR.","ui-teamwork.png","ui-reflect.png","entry"],["CLASS WORK",currentMission===3?"PRESENT & CHECK":"PRESENT",currentMission===3?"Read your clues aloud. Cross out the wrong pictures. Check together and get the next code.":"Present your results. Share your team reflection.","ui-class-work.png","ui-read.png","present"]);
     $("#stepsRow").innerHTML=plan.map(([social,action,text,picture,icon,mode],i)=>`<div class="step-card step"><span class="num">${i+1}</span><div class="step-icons"><img src="${picture}" alt=""><img src="${icon}" alt=""></div><b>${social}</b><strong>${action}</strong><p>${text}</p>${mode==="feast"?'<button type="button" class="garden-link primary feast-link">MARK THE PICTURES</button>':mode==="entry"?'<button type="button" class="garden-link primary" data-garden="entry">TOGETHER WE GROW!</button><button type="button" class="garden-link primary puzzle-link" data-puzzle="open">OUR TEAM REFLECTION PUZZLE</button>':mode==="present"?(currentMission===3?'<button type="button" class="garden-link primary" data-garden="present">PRESENT &amp; CHECK</button>':'<button type="button" class="garden-link primary" data-garden="present">WHOVILLE PRESENTS</button>')+'<button type="button" class="garden-link primary garden-results" data-garden="results">OUR GROWING JOURNEY</button>':''}</div>`).join("");
     decorateWorkPlan();
     setupPhaseControls();
@@ -364,8 +384,8 @@
   });
 
   $("#storyTalkSignal")?.addEventListener("click",()=>{stopAudio(); if(window.speechSynthesis) window.speechSynthesis.cancel();playPhaseChime();});
-  // When the story ends, signal the listening-to-speaking transition. Manual button remains available on Safari.
-  $("#storyLookSignal")?.addEventListener("click",playPhaseChime);
+  // Listening-to-speaking transition is teacher-controlled.
+
   function showListening() {
     storyPhase = "listen";
     $("#storyLook").classList.add("hidden");
@@ -483,7 +503,7 @@
   const mapCard = ["mission2-map.jpg","Whoville Map"], clues = ["mission2-clues.jpg","Clue Cards"];
   const picture1 = ["mission2-pictures-1.jpg","Picture Sheet 1"], picture2 = ["mission2-pictures-2.jpg","Picture Sheet 2"];
   const finalCard = ["mission2-final-code.jpg","Final Code Card"];
-  const feastImage=["mission3-feast.png","Christmas Feast picture"], must1=["mission3-clues-1.png","MUST Clue Cards · 1"], must2=["mission3-clues-2.png","MUST Clue Cards · 2"], speedy=["mission3-clues-3.png","Speedy Sleigh · extra"], feastCode=["mission3-code-cards.png","Final Code Cards"];
+  const feastImage=["mission3-feast.png","Christmas Feast picture"], must1=["mission3-clues-1.png","MUST Clue Cards · 1"], must2=["mission3-clues-2.png","MUST Clue Cards · 2"], speedy=["mission3-clues-3.png","Speedy Sleigh · extra"];
   const packs=Array.from({length:4},(_,i)=>[`mission3-pack-${i+1}.png`,`MUST · Card pack ${i+1}`]);
   const stepMaterials = {
     3:[[roleCard,...trackerMaterials,...packs],[...packs],[feastImage,...packs,speedy],reflectionPuzzleCards,[feastImage,...packs,speedy]],
@@ -522,7 +542,7 @@
       num.classList.add("christmas-num");
       const card = num.closest(".step");
       addStepMaterials(card,n);
-      if(card.closest("#screen-task") && currentMission>=3){const action=card.querySelector("strong")?.textContent;const btn=document.createElement("button");btn.type="button";btn.className="phase-card-control";btn.dataset.phaseStep=String(n-1);btn.dataset.phaseAction=action==="REFLECTION"?"music":action.startsWith("PRESENT")?"present":"signal";btn.textContent=action==="REFLECTION"?"♫ START REFLECTION MUSIC":action.startsWith("PRESENT")?"PRESENT START":"🔔 START STEP";card.insertBefore(btn,card.querySelector(".step-material-footer"));}
+      if(card.closest("#screen-task") && currentMission>=3 && !card.querySelector("strong")?.textContent.startsWith("PRESENT")){const action=card.querySelector("strong")?.textContent;const btn=document.createElement("button");btn.type="button";btn.className="phase-card-control";btn.dataset.phaseStep=String(n-1);btn.dataset.phaseAction=action==="REFLECTION"?"music":"signal";btn.textContent=action==="REFLECTION"?"♫ START REFLECTION MUSIC":"🔔 START STEP";card.insertBefore(btn,card.querySelector(".step-material-footer"));}
       card.classList.add("step-interactive");
       card.setAttribute("role","group");
       card.setAttribute("aria-label",`Step ${n}: ${card.querySelector("strong,b")?.textContent || "Work plan"}. Enlarge`);

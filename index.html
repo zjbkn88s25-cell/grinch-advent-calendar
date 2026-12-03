@@ -5,7 +5,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>Whoville Christmas Mission</title>
-<link href="styles.css?v=20261204feast2" rel="stylesheet"/>
+<link href="styles.css?v=20261204feast3" rel="stylesheet"/>
 </head>
 <body>
 <header class="topbar">
@@ -52,7 +52,7 @@
 <div class="story-image-wrap"><img alt="Story scene" id="storyImage"/></div>
 <div class="story-side">
 <div class="eyebrow" id="storyMissionLabel">MISSION</div>
-<div id="storyLook"><h2>LOOK AND THINK!</h2><div class="prompt-box"><h3>What can you see?</h3><h3>What do you think?</h3></div><button class="primary talk-signal" id="storyLookSignal" type="button">🔔 TALK TOGETHER</button></div>
+<div id="storyLook"><h2>LOOK AND THINK!</h2><div class="prompt-box"><h3>What can you see?</h3><h3>What do you think?</h3></div></div>
 <div id="storyListen" class="hidden"><h2>👂 LISTEN AND FIND OUT!</h2><div class="prompt-box"><h3 id="listeningQuestion"></h3></div><button class="primary audio-button" id="playStory">▶ PLAY AUDIO</button><div class="story-talk"><p>💬 Talk together.</p><button class="primary talk-signal" id="storyTalkSignal" type="button">🔔 TALK TOGETHER</button><small id="storySignalStatus" role="status"></small></div></div>
 <div class="mission-page-nav"><button class="primary mission-back" type="button" data-mission-back>← BACK</button><button class="primary" id="storyNext">NEXT →</button></div>
 </div>
@@ -171,7 +171,7 @@
 </div>
 </section>
 <section class="screen info-screen" id="screen-mission-words">
-<div class="words-shell"><div class="mission-words-heading"><div class="eyebrow">WORDS FOR THIS MISSION</div><h2 id="missionWordsTitle"></h2></div><div class="word-grid" id="missionWordGrid"></div><div class="mission-page-nav"><button class="primary mission-back" type="button" data-mission-back>← BACK</button><button class="primary" id="missionWordsNext">NEXT →</button></div></div>
+<div class="words-shell"><div class="mission-words-heading"><div class="eyebrow">WORDS FOR THIS MISSION</div><h2 id="missionWordsTitle"></h2><div class="word-visibility" role="group" aria-label="Show or hide written words"><button type="button" id="withoutWords" aria-pressed="true">WITHOUT WORDS</button><button type="button" id="withWords" aria-pressed="false">WITH WORDS</button></div></div><div class="word-grid" id="missionWordGrid"></div><div class="mission-page-nav"><button class="primary mission-back" type="button" data-mission-back>← BACK</button><button class="primary" id="missionWordsNext">NEXT →</button></div></div>
 </section>
 <section class="screen task-screen" id="screen-task">
 <div class="task-layout"><div class="goal-strip"><img class="goal-flag" src="ui-goal.png" alt="Goal"/><div><div class="mini-label">YOUR GOAL</div><h2 id="goalText"></h2></div></div><div class="need-strip"><div class="mini-label">WHAT DO YOU NEED?</div><div class="need-items" id="needItems"></div></div><div class="timeline-title">YOUR WORK PLAN</div><div class="timeline-wrap"><div class="steps-row" id="stepsRow"></div></div><div id="taskNextPanel" class="next-mission-panel step hidden"><strong>FIND THE NEXT MISSION</strong><div class="mission-lock-visual"><img src="home-lock.png" alt="Code lock"></div><small>Put your five numbers together. Look for:</small><div class="next-word">GINGERBREAD</div></div><div class="bottom-actions mission-page-nav"><button class="primary mission-back" type="button" data-mission-back>← BACK</button><button class="utility strong" id="nextSymbolBtn">🔎 BACK TO WHOVILLE</button></div></div>
@@ -186,8 +186,8 @@
 <audio id="gardenMusicAudio" preload="auto" loop src="reflection-music.mp3"></audio>
 <audio id="storyAudio" preload="auto"></audio>
 <audio id="grinchAudio" preload="auto" src="grinch-says.m4a"></audio>
-<script defer="" src="site-data.js?v=20261204feast2"></script>
-<script defer="" src="script.js?v=20261204feast2"></script>
+<dialog id="missionWordZoom" aria-label="Picture card"><button type="button" id="missionWordZoomClose">× CLOSE</button><div class="word-picture"><img alt="Picture card"><span class="word-cover" aria-hidden="true"></span></div></dialog><script defer="" src="site-data.js?v=20261204feast3"></script>
+<script defer="" src="script.js?v=20261204feast3"></script>
 <div aria-labelledby="teacherResetTitle" aria-modal="true" class="modal hidden" id="teacherResetModal" role="dialog">
 <div class="modal-card teacher-reset-card">
 <h3 id="teacherResetTitle">TEACHER MENU</h3>
