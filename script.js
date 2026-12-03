@@ -18,6 +18,10 @@
   const phaseChime = $("#phaseChimeAudio");
   const gardenMusic = $("#gardenMusicAudio");
   let gardenFrame = null;
+  let puzzleFrame = null;
+  document.addEventListener('click',e=>{if(!e.target.closest('.puzzle-link')||puzzleFrame)return;puzzleFrame=document.createElement('iframe');puzzleFrame.title='Our Team Reflection Puzzle';puzzleFrame.src='reflection-puzzle.html';puzzleFrame.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147483000;background:#faf5e8';document.body.append(puzzleFrame);});
+  window.addEventListener('message',e=>{if(puzzleFrame&&e.source===puzzleFrame.contentWindow&&e.origin===location.origin&&e.data?.type==='closeReflectionPuzzle'){puzzleFrame.remove();puzzleFrame=null;}});
+
   const materialPositions = new Map();
   function syncMusicButtons(){document.querySelectorAll('.phase-card-control[data-phase-action="music"]').forEach(b=>b.textContent=gardenMusic.paused?"♫ START REFLECTION MUSIC":"■ STOP REFLECTION MUSIC");}
   gardenMusic.addEventListener("play",syncMusicButtons); gardenMusic.addEventListener("pause",syncMusicButtons);
@@ -230,7 +234,7 @@
       ["TEAM WORK","SHARE & WORK TOGETHER",[originals.SHARE,originals.DO||"Work together.",originals.CHECK].filter(Boolean).join(" "),"ui-teamwork.png","ui-share.png"]
     ];
     plan.push(["TEAM WORK","REFLECTION","Reflect on your teamwork. ICH – DU – WIR.","ui-teamwork.png","ui-reflect.png","entry"],["CLASS WORK","PRESENT","Present your results. Share your team reflection.","ui-class-work.png","ui-read.png","present"]);
-    $("#stepsRow").innerHTML=plan.map(([social,action,text,picture,icon,mode],i)=>`<div class="step-card step"><span class="num">${i+1}</span><div class="step-icons"><img src="${picture}" alt=""><img src="${icon}" alt=""></div><b>${social}</b><strong>${action}</strong><p>${text}</p>${mode==="entry"?'<button type="button" class="garden-link primary" data-garden="entry">TOGETHER WE GROW!</button>':mode==="present"?'<button type="button" class="garden-link primary" data-garden="present">WHOVILLE PRESENTS</button><button type="button" class="garden-link primary garden-results" data-garden="results">OUR GROWING JOURNEY</button>':''}</div>`).join("");
+    $("#stepsRow").innerHTML=plan.map(([social,action,text,picture,icon,mode],i)=>`<div class="step-card step"><span class="num">${i+1}</span><div class="step-icons"><img src="${picture}" alt=""><img src="${icon}" alt=""></div><b>${social}</b><strong>${action}</strong><p>${text}</p>${mode==="entry"?'<button type="button" class="garden-link primary" data-garden="entry">TOGETHER WE GROW!</button><button type="button" class="garden-link primary puzzle-link" data-puzzle="open">OUR TEAM REFLECTION PUZZLE</button>':mode==="present"?'<button type="button" class="garden-link primary" data-garden="present">WHOVILLE PRESENTS</button><button type="button" class="garden-link primary garden-results" data-garden="results">OUR GROWING JOURNEY</button>':''}</div>`).join("");
     decorateWorkPlan();
     setupPhaseControls();
     show("task");
@@ -453,6 +457,7 @@
   const roleCard = ["mission1-role-cards.png","Role Cards"];
   const board4 = ["mission1-team-board.png","Team Board · 4"], board5 = ["mission1-team-board-5.png","Team Board · 5"];
   const moderation = ["mission1-moderation.png","Moderation Card"];
+  const reflectionPuzzleCards = [["reflection-puzzle-1.png", "My reflection"], ["reflection-puzzle-2.png", "Your strength"], ["reflection-puzzle-3.png", "Thank you"], ["reflection-puzzle-4.png", "Keep growing"], ["reflection-puzzle-5.png", "Our team"]];
   const scissors = ["cut.png","Scissors"], glue = ["ui-glue-stick.png","Glue Stick"];
   const mapCard = ["mission2-map.jpg","Whoville Map"], clues = ["mission2-clues.jpg","Clue Cards"];
   const picture1 = ["mission2-pictures-1.jpg","Picture Sheet 1"], picture2 = ["mission2-pictures-2.jpg","Picture Sheet 2"];
@@ -463,7 +468,7 @@
   };
   function addStepMaterials(card,n) {
     const mission = card.closest("#screen-mission1") ? 1 : currentMission;
-    const items = stepMaterials[mission]?.[n-1] || (mission>=3 ? (n===1?[roleCard,...trackerMaterials]:n===4?[moderation]:[]) : []);
+    const items = stepMaterials[mission]?.[n-1] || (mission>=3 ? (n===1?[roleCard,...trackerMaterials]:n===4?reflectionPuzzleCards:[]) : []);
     const footer = document.createElement("div"); footer.className = "step-material-footer";
     const icons = document.createElement("div"); icons.className = "step-material-icons";
     items.forEach(([src,label])=>{
@@ -548,7 +553,7 @@
   document.addEventListener("keydown",e=>{if(!materialModal.classList.contains("hidden")){if(e.key==="Escape"){e.preventDefault();closeStepMaterial();}if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();showMaterial(galleryIndex+(e.key==="ArrowRight"?1:-1));}}else if(e.key==="Escape"&&!focusModal.classList.contains("hidden")){e.preventDefault();closeFocus();}});
   decorateWorkPlan();
 
-  document.addEventListener("click", e=>{const b=e.target.closest(".garden-link");if(!b)return;selectPhase(b.dataset.garden==="entry"?3:4,false); if(b.dataset.garden==="entry"){openGarden();}else if(b.dataset.garden==="present"){stopGardenMusic();location.href=`present.html?mission=${currentMission}`;}else{location.href=`reflection.html?mission=${currentMission}&view=${b.dataset.garden}&return=1`;}});
+  document.addEventListener("click", e=>{const b=e.target.closest(".garden-link:not(.puzzle-link)");if(!b)return;selectPhase(b.dataset.garden==="entry"?3:4,false); if(b.dataset.garden==="entry"){openGarden();}else if(b.dataset.garden==="present"){stopGardenMusic();location.href=`present.html?mission=${currentMission}`;}else{location.href=`reflection.html?mission=${currentMission}&view=${b.dataset.garden}&return=1`;}});
   document.addEventListener("click",e=>{const b=e.target.closest(".phase-card-control");if(!b)return;selectPhase(Number(b.dataset.phaseStep),true);if(b.dataset.phaseAction==="music"){if(gardenMusic.paused)startGardenMusic().catch(()=>{const st=$("#phaseSoundStatus");if(st)st.textContent="Bitte Musik erneut starten.";});else{stopGardenMusic();closeFocus();selectPhase(4,true);}syncMusicButtons();}else if(b.dataset.phaseAction==="present"){stopGardenMusic();closeFocus();}else playPhaseChime();});
   $("#teacherResetModal .teacher-reset-actions")?.insertAdjacentHTML("beforeend", '<button type="button" id="gardenAdmin">REFLECTION OVERVIEW</button>');
   $("#gardenAdmin")?.addEventListener("click",()=>location.href="reflection.html?mission=3&view=teacher");
