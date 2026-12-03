@@ -5,7 +5,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>Whoville Christmas Mission</title>
-<link href="styles.css?v=20261129materials" rel="stylesheet"/>
+<link href="styles.css?v=20261130materialclick" rel="stylesheet"/>
 </head>
 <body>
 <header class="topbar">
@@ -38,7 +38,7 @@
 <button class="vocab-hotspot vh-sleigh" data-word="sleigh"><img alt="sleigh" src="egg-distractor-sleigh.png"/></button>
 <button class="vocab-hotspot vh-pudding" data-word="pudding"><img alt="pudding" src="egg-distractor-pudding.png"/></button>
 <button class="teamwork-hotspot" id="teamworkHotspot"><img alt="Teamwork" src="teamwork-kids.png"/></button>
-<button aria-label="Teacher reset" class="teacher-reset-hotspot" id="teacherResetBtn" type="button">
+<button aria-label="Teacher menu" class="teacher-reset-hotspot" id="teacherResetBtn" type="button">
 <img alt="" src="teacher-reset.png"/>
 </button>
 <div class="wrong-toast hidden" id="wrongToast"><strong id="wrongWord">Not this one.</strong><span>Try again!</span></div>
@@ -94,7 +94,7 @@
 <button class="need-card zoomable" data-image="mission1-moderation.png" type="button"><img alt="Moderation card" src="mission1-moderation.png"/><b>Moderation Card</b></button>
 <div class="need-card static-card"><img alt="Scissors" src="cut.png"/><b>Scissors</b></div>
 <div class="need-card static-card"><img alt="Glue stick" src="ui-glue-stick.png"/><b>Glue stick</b></div>
-<button class="need-card" id="mission1Help"><img alt="Your team" src="ui-teamwork.png"/><b>Your team</b></button>
+
 </div>
 <div class="timeline-title">YOUR WORK PLAN</div>
 <div aria-label="Mission 1 work plan" class="timeline-wrap">
@@ -185,11 +185,11 @@
 <audio id="storyAudio" preload="auto"></audio>
 <audio id="grinchAudio" preload="auto" src="grinch-says.m4a"></audio>
 <script defer="" src="site-data.js"></script>
-<script defer="" src="script.js?v=20261129materials"></script>
+<script defer="" src="script.js?v=20261203garden"></script>
 <div aria-labelledby="teacherResetTitle" aria-modal="true" class="modal hidden" id="teacherResetModal" role="dialog">
 <div class="modal-card teacher-reset-card">
 <h3 id="teacherResetTitle">TEACHER MENU</h3>
-<p>Reset all missions?</p>
+<p>Choose an action. Reflexionsergebnisse bleiben beim Missionsreset erhalten.</p>
 <div class="teacher-reset-actions">
 <button id="teacherResetCancel" type="button">CANCEL</button>
 <button id="teacherResetConfirm" type="button">RESET</button>

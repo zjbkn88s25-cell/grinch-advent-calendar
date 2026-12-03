@@ -450,8 +450,8 @@ body:has(.screen.active:not(.home-screen)){background-color:#faf5e9;background-i
 .timeline-wrap .timeline:before,.timeline-wrap .steps-row:before{top:37px;background:#a9252e;height:2px}
 .timeline-wrap .step .num.christmas-num{top:-76px;width:72px;height:72px;left:50%;background:transparent;border-radius:0;display:flex;align-items:center;justify-content:center}
 .timeline-wrap .step .num.christmas-num img{display:block;width:100%;height:100%;max-width:none;object-fit:contain}
-.timeline-wrap .step[role=button]{cursor:pointer}
-.timeline-wrap .step[role=button]:focus-visible,.word-card:focus-visible{outline:3px solid #a9252e;outline-offset:2px}
+.timeline-wrap .step.step-interactive{cursor:pointer}
+.timeline-wrap .step.step-interactive:focus-visible,.word-card:focus-visible{outline:3px solid #a9252e;outline-offset:2px}
 .word-card{cursor:pointer;touch-action:manipulation}
 .word-card:active{border-color:#a9252e;box-shadow:0 0 0 2px #a9252e inset}
 .work-focus-card{width:min(760px,94vw);text-align:center;background:#fffaf0;padding:24px;color:#30251f}
@@ -473,7 +473,7 @@ body:has(.screen.active:not(.home-screen)){background-color:#faf5e9;background-i
 @media(max-width:480px){.word-grid[data-word-category="decorations"],#screen-mission-words .word-grid[data-word-category="decorations"]{grid-template-columns:repeat(2,minmax(0,1fr))}.word-grid[data-word-category="decorations"] .word-card img,#screen-mission-words .word-grid[data-word-category="decorations"] .word-card img{max-height:none}}
 
 /* Small, step-specific material cues; the task remains the focal point. */
-.timeline-wrap .step[role="button"]{display:flex;flex-direction:column;align-items:center}
+.timeline-wrap .step.step-interactive{display:flex;flex-direction:column;align-items:center}
 .step-material-footer{display:flex;align-items:flex-end;justify-content:space-between;gap:5px;width:100%;margin-top:auto;padding-top:12px;min-height:32px}
 .step-material-icons{display:flex;flex-wrap:wrap;align-items:center;gap:4px;justify-content:flex-start;min-width:0}
 .step-material-icons img,.timeline-wrap .step .step-material-icons img{width:34px;height:34px;max-width:34px;object-fit:contain;display:block;border-radius:3px}
@@ -481,3 +481,16 @@ body:has(.screen.active:not(.home-screen)){background-color:#faf5e9;background-i
 #workFocusContent .step-material-footer{margin-top:12px;border-top:1px solid #e5d7b5;padding-top:10px;justify-content:flex-start}
 #workFocusContent .step-material-icons img{width:48px;height:48px;max-width:48px;object-fit:contain}
 #workFocusContent .step{display:flex;flex-direction:column;align-items:center}
+
+/* Individual material previews in the plan and enlarged work step. */
+.step-material-button,.step-expand-mark{border:0;background:transparent;padding:0;cursor:pointer;touch-action:manipulation;flex-shrink:0}
+.step-material-button{display:grid;place-items:center;min-width:44px;min-height:44px;border-radius:6px}
+.step-material-button:hover,.step-material-button:focus-visible,.step-expand-mark:focus-visible{outline:2px solid #a9252e;outline-offset:2px}
+.step-expand-mark{min-width:32px;min-height:44px}
+#workFocusContent .step-material-button{min-width:52px;min-height:52px}
+#stepMaterialModal{z-index:160}
+.step-material-view{width:min(1100px,94vw);height:min(90dvh,1000px);display:flex;flex-direction:column;align-items:center;gap:12px;padding:16px;background:#fffaf0;color:#30251f}
+.step-material-view h2{margin:0 40px;text-align:center;font-size:clamp(20px,2.4vw,32px)}
+.step-material-view img{display:block;width:100%;flex:1;min-height:0;object-fit:contain}
+.step-material-back{flex-shrink:0}
+.material-scroll{width:100%;max-height:65vh;overflow:auto;touch-action:pan-x pan-y}.material-scroll img{display:block;margin:auto;height:auto}.material-zoom-controls{display:flex;justify-content:center;gap:12px}.material-zoom-controls button{min-width:52px;min-height:44px}.garden-link{margin:8px 0;white-space:normal;max-width:100%}

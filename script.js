@@ -178,11 +178,13 @@
     }
     $("#goalText").textContent = m.goal;
     $("#needItems").innerHTML = (m.needs || [])
-      .map(([i, t]) => `<div>${i} <b>${t}</b></div>`)
+      .filter(([i,t]) => !/^your team$/i.test(String(t).trim())).map(([i, t]) => `<div>${i} <b>${t}</b></div>`)
       .join("");
-    $("#stepsRow").innerHTML = (m.steps || [])
-      .map(([a, t], i) => `<div class="step-card step"><span class="num">${i+1}</span><b>${a}</b><p>${t}</p></div>`)
-      .join("");
+    const baseSteps = (m.steps || []).filter(([a,t]) => !/reflect|present/i.test(String(a)));
+    const ending = [["TEAM WORK – REFLECTION","Reflect on your teamwork. ICH – DU – WIR."],["CLASS WORK – PRESENT","Present your results."],["CLASS WORK – REFLECTION","Share your team reflection."]];
+    const plan = currentMission >= 3 ? [...baseSteps,...ending] : (m.steps || []);
+    const actions = {READ:["INDIVIDUAL WORK","ui-individual-work-girl.png","ui-read.png"],THINK:[currentMission===6?"TEAM WORK":"INDIVIDUAL WORK",currentMission===6?"ui-teamwork.png":"ui-individual-work-girl.png","ui-think.png"],SHARE:["TEAM WORK","ui-teamwork.png","ui-share.png"],DO:["TEAM WORK","ui-teamwork.png","ui-think.png"],LOOK:["TEAM WORK","ui-teamwork.png","ui-think.png"],SOLVE:["TEAM WORK","ui-teamwork.png","ui-think.png"],CHECK:["TEAM WORK","ui-teamwork.png","ui-check.png"]};
+    $("#stepsRow").innerHTML = plan.map(([a,t],i)=>{const end=currentMission>=3?i-(plan.length-3):-1;const [social,picture,icon]=end>=0?[end===0?"TEAM WORK":"CLASS WORK",end===0?"ui-teamwork.png":"ui-class-work.png",end===1?"ui-read.png":"ui-reflect.png"]:(actions[a]||["TEAM WORK","ui-teamwork.png","ui-think.png"]);return `<div class="step-card step"><span class="num">${i+1}</span><div class="step-icons"><img src="${picture}" alt=""><img src="${icon}" alt=""></div><b>${social}</b><strong>${end>=0?["REFLECTION","PRESENT","REFLECTION"][end]:a}</strong><p>${t}</p>${end>=0?`<button type="button" class="garden-link primary" data-garden="${["entry","present","results"][end]}">${["TOGETHER WE GROW!","WHOVILLE PRESENTS","OUR GROWING JOURNEY"][end]}</button>`:""}</div>`}).join("");
     decorateWorkPlan();
     show("task");
   }
@@ -356,6 +358,7 @@
   const teacherResetModal = $("#teacherResetModal");
 
   $("#teacherResetBtn")?.addEventListener("click", () => {
+    if (prompt("Teacher PIN") !== "0108") return;
     teacherResetModal?.classList.remove("hidden");
   });
 
@@ -383,7 +386,7 @@
     focusIndex = index;
     const copy = card.cloneNode(true);
     copy.removeAttribute("tabindex"); copy.removeAttribute("role"); copy.removeAttribute("aria-label");
-    copy.querySelectorAll("button, .num, [id]").forEach(el => { if (el.matches("button,.num")) el.remove(); else el.removeAttribute("id"); });
+    copy.querySelectorAll("button:not(.step-material-button):not(.garden-link), .num, [id]").forEach(el => { if (el.matches("button:not(.step-material-button):not(.garden-link),.num")) el.remove(); else el.removeAttribute("id"); });
     copy.querySelector(".step-expand-mark")?.remove();
     $("#workFocusContent").replaceChildren(copy);
     $("#workFocusCount").textContent = `STEP ${index+1} OF ${focusSteps.length}`;
@@ -393,7 +396,7 @@
   }
   function closeFocus() {
     focusModal.classList.add("hidden");
-    focusReturn?.focus({preventScroll:true});
+    focusReturn?.querySelector(".step-expand-mark")?.focus({preventScroll:true});
   }
   const trackerMaterials = [["team-role-tracker-4.jpg","Role Tracker · 4"],["team-role-tracker-5.jpg","Role Tracker · 5"]];
   const roleCard = ["mission1-role-cards.png","Role Cards"];
@@ -409,18 +412,23 @@
   };
   function addStepMaterials(card,n) {
     const mission = card.closest("#screen-mission1") ? 1 : currentMission;
-    const items = stepMaterials[mission]?.[n-1] || [];
+    const items = stepMaterials[mission]?.[n-1] || (mission>=3 && (n===5||n===7) ? [moderation] : []);
     const footer = document.createElement("div"); footer.className = "step-material-footer";
     const icons = document.createElement("div"); icons.className = "step-material-icons";
-    items.forEach(([src,label])=>{ const img=document.createElement("img"); img.src=src;img.alt=label;img.title=label;icons.append(img); });
+    items.forEach(([src,label])=>{
+      const button=document.createElement("button"); button.type="button"; button.className="step-material-button";
+      button.dataset.src=src; button.dataset.label=label; button.setAttribute("aria-label",`Enlarge ${label}`); button.title=label;
+      const img=document.createElement("img"); img.src=src; img.alt=label; button.append(img); icons.append(button);
+    });
     footer.append(icons);
-    const expand=document.createElement("span");expand.className="step-expand-mark";expand.textContent="⤢";expand.setAttribute("aria-hidden","true");footer.append(expand);
+    const expand=document.createElement("button");expand.type="button";expand.className="step-expand-mark";expand.textContent="⤢";expand.setAttribute("aria-label","Enlarge work step");footer.append(expand);
     card.append(footer);
   }
   function decorateWorkPlan() {
     document.querySelectorAll(".timeline-wrap .step .num").forEach(num => {
       const n = Number(num.textContent.trim());
-      if (!n || n > 10 || num.querySelector("img")) return;
+      if (!n || num.querySelector("img")) return;
+      if(n>10)return;
       const img = document.createElement("img");
       img.src = `number-${String(n).padStart(2,"0")}.webp`;
       img.alt = String(n);
@@ -428,8 +436,8 @@
       num.classList.add("christmas-num");
       const card = num.closest(".step");
       addStepMaterials(card,n);
-      card.tabIndex = 0;
-      card.setAttribute("role","button");
+      card.classList.add("step-interactive");
+      card.setAttribute("role","group");
       card.setAttribute("aria-label",`Step ${n}: ${card.querySelector("strong,b")?.textContent || "Work plan"}. Enlarge`);
       const open = () => {
         focusSteps = [...card.closest(".timeline-wrap").querySelectorAll(".step")];
@@ -437,7 +445,7 @@
         showFocus(focusSteps.indexOf(card));
         $("#workFocusClose").focus();
       };
-      card.addEventListener("click", e => { if (!e.target.closest("button,a")) open(); });
+      card.addEventListener("click", e => { if (!e.target.closest("button,a") || e.target.closest(".step-expand-mark")) open(); });
       card.addEventListener("keydown", e => { if (e.target === card && (e.key === "Enter" || e.key === " ")) {e.preventDefault();open();} });
     });
   }
@@ -445,8 +453,31 @@
   $("#workFocusPrev").addEventListener("click",()=>showFocus(focusIndex-1));
   $("#workFocusNext").addEventListener("click",()=>showFocus(focusIndex+1));
   focusModal.addEventListener("click", e=>{if(e.target===focusModal) closeFocus();});
-  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!focusModal.classList.contains("hidden")) closeFocus();});
+  // Independent material viewer: stays above the work-step dialog.
+  const materialModal=document.createElement("div");
+  materialModal.className="modal hidden"; materialModal.id="stepMaterialModal";
+  materialModal.setAttribute("role","dialog"); materialModal.setAttribute("aria-modal","true"); materialModal.setAttribute("aria-labelledby","stepMaterialTitle");
+  materialModal.innerHTML='<div class="modal-card step-material-view"><button type="button" class="modal-close" aria-label="Close material">×</button><h2 id="stepMaterialTitle"></h2><div class="material-zoom-controls"><button type="button" data-z="-1">−</button><button type="button" data-z="0">100%</button><button type="button" data-z="1">+</button></div><div class="material-scroll"><img alt=""></div><button type="button" class="primary mission-back step-material-back">← BACK TO STEP</button></div>';
+  document.body.append(materialModal);
+  let materialReturn=null, zoom=1;
+  function setZoom(z){zoom=Math.max(1,Math.min(4,z));const img=materialModal.querySelector("img");img.style.width=(zoom*100)+"%";img.style.maxWidth="none";img.style.maxHeight=zoom===1?"60vh":"none";img.style.objectFit="contain";}
+  materialModal.addEventListener("click",e=>{const b=e.target.closest("[data-z]");if(b)setZoom(Number(b.dataset.z)===0?1:zoom+Number(b.dataset.z)*.5);});
+  function closeStepMaterial(){materialModal.classList.add("hidden"); materialModal.querySelector("img").removeAttribute("src"); materialReturn?.focus({preventScroll:true}); materialReturn=null;}
+  document.addEventListener("click", e=>{
+    const button=e.target.closest(".step-material-button, .need-card[data-material], .need-card.zoomable[data-image], .role-preview.zoomable[data-image], .help-grid .zoomable[data-image]"); if(!button)return;
+    $("#imageModal").classList.add("hidden");
+    e.preventDefault(); materialReturn=button;
+    materialModal.querySelector("h2").textContent=button.dataset.label || button.textContent.trim() || button.querySelector("img")?.alt || "Material";
+    const image=materialModal.querySelector("img"); image.src=button.dataset.src || button.dataset.material || button.dataset.image; image.alt=materialModal.querySelector("h2").textContent; setZoom(1);
+    materialModal.classList.remove("hidden"); materialModal.querySelector(".modal-close").focus();
+  });
+  materialModal.addEventListener("click",e=>{if(e.target===materialModal||e.target.closest(".modal-close,.step-material-back"))closeStepMaterial();});
+  document.addEventListener("keydown",e=>{if(e.key!=="Escape")return; if(!materialModal.classList.contains("hidden")){e.preventDefault();closeStepMaterial();}else if(!focusModal.classList.contains("hidden")){e.preventDefault();closeFocus();}});
   decorateWorkPlan();
 
+  document.addEventListener("click", e=>{const b=e.target.closest(".garden-link");if(!b)return; if(b.dataset.garden==="present"){location.href=`present.html?mission=${currentMission}`;}else{location.href=`reflection.html?mission=${currentMission}&view=${b.dataset.garden}&return=1`;}});
+  $("#teacherResetModal .teacher-reset-actions")?.insertAdjacentHTML("beforeend", '<button type="button" id="gardenAdmin">REFLECTION OVERVIEW</button>');
+  $("#gardenAdmin")?.addEventListener("click",()=>location.href="reflection.html?mission=3&view=teacher");
   renderWords("decorations", "#wordGrid");
+  const resume=Number(new URLSearchParams(location.search).get("resume")); if(resume>=3&&resume<=6&&unlocked().has(resume)){openMission(resume);if(resume===6){finalPart=2;storyAudio.src=SITE_DATA.missions[6].secondAudio;$("#storyImage").src=SITE_DATA.missions[6].secondImage;$("#storyMissionLabel").textContent="MISSION 6 · FINALE · PART 2";}showListening();showTask();history.replaceState(null,"",location.pathname);}
 })();
