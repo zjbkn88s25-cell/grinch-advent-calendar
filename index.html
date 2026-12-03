@@ -5,7 +5,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>Whoville Christmas Mission</title>
-<link href="styles.css?v=20261203growth2" rel="stylesheet"/>
+<link href="styles.css?v=20261203swipe4" rel="stylesheet"/>
 </head>
 <body>
 <header class="topbar">
@@ -52,7 +52,7 @@
 <div class="story-image-wrap"><img alt="Story scene" id="storyImage"/></div>
 <div class="story-side">
 <div class="eyebrow" id="storyMissionLabel">MISSION</div>
-<div id="storyLook"><h2>LOOK AND THINK!</h2><div class="prompt-box"><h3>What can you see?</h3><h3>What do you think?</h3></div></div>
+<div id="storyLook"><h2>LOOK AND THINK!</h2><div class="prompt-box"><h3>What can you see?</h3><h3>What do you think?</h3></div><button class="primary talk-signal" id="storyLookSignal" type="button">🔔 TALK TOGETHER</button></div>
 <div id="storyListen" class="hidden"><h2>👂 LISTEN AND FIND OUT!</h2><div class="prompt-box"><h3 id="listeningQuestion"></h3></div><button class="primary audio-button" id="playStory">▶ PLAY AUDIO</button><div class="story-talk"><p>💬 Talk together.</p><button class="primary talk-signal" id="storyTalkSignal" type="button">🔔 TALK TOGETHER</button><small id="storySignalStatus" role="status"></small></div></div>
 <div class="mission-page-nav"><button class="primary mission-back" type="button" data-mission-back>← BACK</button><button class="primary" id="storyNext">NEXT →</button></div>
 </div>
@@ -182,10 +182,12 @@
 </div>
 <div aria-modal="true" class="modal hidden" id="imageModal" role="dialog"><div class="modal-card image-card"><button class="modal-close" data-close="imageModal">×</button><img alt="Enlarged material" id="modalImage"/><div class="hidden" id="reflectionNav"><button id="reflectionPrev" type="button">←</button><span id="reflectionCount"></span><button id="reflectionNext" type="button">→</button></div></div></div>
 <audio id="homeMusic" loop="" preload="auto" src="whoville-theme.mp3"></audio>
+<audio id="phaseChimeAudio" preload="auto" src="phase-signal.mp3"></audio>
+<audio id="gardenMusicAudio" preload="auto" loop src="reflection-music.mp3"></audio>
 <audio id="storyAudio" preload="auto"></audio>
 <audio id="grinchAudio" preload="auto" src="grinch-says.m4a"></audio>
 <script defer="" src="site-data.js"></script>
-<script defer="" src="script.js?v=20261203growth2"></script>
+<script defer="" src="script.js?v=20261203swipe4"></script>
 <div aria-labelledby="teacherResetTitle" aria-modal="true" class="modal hidden" id="teacherResetModal" role="dialog">
 <div class="modal-card teacher-reset-card">
 <h3 id="teacherResetTitle">TEACHER MENU</h3>

@@ -15,26 +15,37 @@
   const categoryTitles = {decorations:"Christmas Decorations",food:"Christmas Food and Drinks",santa:"Santa Claus"};
   let musicOn = false;
   let phaseIndex = 0;
-  const phaseChime = new Audio("phase-signal.mp3");
+  const phaseChime = $("#phaseChimeAudio");
+  const gardenMusic = $("#gardenMusicAudio");
+  let gardenFrame = null;
+  const materialPositions = new Map();
+  function syncMusicButtons(){document.querySelectorAll('.phase-card-control[data-phase-action="music"]').forEach(b=>b.textContent=gardenMusic.paused?"♫ START REFLECTION MUSIC":"■ STOP REFLECTION MUSIC");}
+  gardenMusic.addEventListener("play",syncMusicButtons); gardenMusic.addEventListener("pause",syncMusicButtons);
+  function stopGardenMusic(){gardenMusic.pause();gardenMusic.currentTime=0;}
+  function startGardenMusic(){music.pause();stopAudio();quietChime();return gardenMusic.play();}
+  function closeGarden(finish=false){stopGardenMusic(); if(gardenFrame){gardenFrame.remove();gardenFrame=null;} if(finish){closeFocus();selectPhase(4,true);}}
+  function openGarden(){selectPhase(3,false); if(gardenFrame)return;gardenFrame=document.createElement("iframe");gardenFrame.className="garden-frame";gardenFrame.title="Together we grow!";gardenFrame.allow="autoplay";gardenFrame.src=`reflection.html?mission=${currentMission}&view=entry&return=1&embedded=1`;document.body.append(gardenFrame);}
+  window.whovilleGardenAudio={start:startGardenMusic,stop:stopGardenMusic,playing:()=>!gardenMusic.paused,volume:v=>{gardenMusic.volume=v},finish:()=>closeGarden(true),back:()=>closeGarden(false)};
+  gardenMusic.volume=.35;
   phaseChime.preload = "auto";
   function playPhaseChime() {
     const message=$("#storySignalStatus");if(message)message.textContent="";const phaseMessage=$("#phaseSoundStatus");if(phaseMessage)phaseMessage.textContent="";
-    phaseChime.pause(); phaseChime.currentTime = 0;
+    phaseChime.pause(); try{phaseChime.currentTime = 0;}catch{}
     phaseChime.play().catch(() => { const status = $("#phaseSoundStatus"); if(status) status.textContent = "Tap SIGNAL to try again."; const storyStatus=$("#storySignalStatus");if(storyStatus&&$("#screen-story")?.classList.contains("active"))storyStatus.textContent="Tap the bell to start talking."; });
   }
-  function quietChime(){phaseChime.pause();phaseChime.currentTime=0;}
+  function quietChime(){phaseChime.pause();try{phaseChime.currentTime=0;}catch{}}
   function phaseCards(){return [...document.querySelectorAll("#screen-task #stepsRow .step")];}
   function selectPhase(i,scroll=true){
     const cards=phaseCards();if(!cards.length)return;
     phaseIndex=Math.max(0,Math.min(cards.length-1,i));
     cards.forEach((card,j)=>{card.classList.toggle("current-phase",j===phaseIndex); if(j===phaseIndex)card.setAttribute("aria-current","step");else card.removeAttribute("aria-current");});
     const label=$("#phaseNow");if(label) label.textContent=`${phaseIndex+1} · ${cards[phaseIndex].querySelector("strong")?.textContent||"WORK"}`;
-    const prev=$("#phasePrev"),next=$("#phaseNext");if(prev)prev.disabled=phaseIndex===0;if(next){next.disabled=phaseIndex===cards.length-1;next.textContent=cards[phaseIndex+1]?.querySelector("strong")?.textContent==="REFLECTION"?"NEXT · REFLECTION ♫":"NEXT →";}
+    const prev=$("#phasePrev"),next=$("#phaseNext");if(prev)prev.disabled=phaseIndex===0;if(next){next.disabled=phaseIndex===cards.length-1;next.textContent="NEXT →";}
     try{sessionStorage.setItem("whovillePhase"+currentMission,String(phaseIndex));}catch{}
     if(scroll){const wrap=cards[phaseIndex].closest(".timeline-wrap"),r=cards[phaseIndex].getBoundingClientRect(),w=wrap.getBoundingClientRect();wrap.scrollTo({left:wrap.scrollLeft+r.left-w.left-(w.width-r.width)/2,behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});}
   }
   function setupPhaseControls(){
-    let bar=$("#phaseControls"); if(!bar){bar=document.createElement("div");bar.id="phaseControls";bar.className="phase-controls";bar.innerHTML='<div class="phase-current"><span>CURRENT STEP</span><strong id="phaseNow"></strong><small id="phaseSoundStatus" role="status"></small></div><div class="phase-buttons"><button type="button" id="phasePrev">← BACK</button><button type="button" id="phaseSignal">🔔 SIGNAL</button><button type="button" id="phaseNext">NEXT →</button></div>';$("#screen-task .timeline-wrap").before(bar);$("#phasePrev").onclick=()=>selectPhase(phaseIndex-1);$("#phaseSignal").onclick=playPhaseChime;$("#phaseNext").onclick=()=>{const cards=phaseCards();if(phaseIndex>=cards.length-1)return;const next=cards[phaseIndex+1].querySelector("strong")?.textContent;const old=cards[phaseIndex].querySelector("strong")?.textContent;selectPhase(phaseIndex+1);if(next==="REFLECTION"){location.href=`reflection.html?mission=${currentMission}&view=entry&return=1`;}else if(old!=="REFLECTION")playPhaseChime();};}
+    let bar=$("#phaseControls"); if(!bar){bar=document.createElement("div");bar.id="phaseControls";bar.className="phase-controls";bar.innerHTML='<div class="phase-current"><span>CURRENT STEP</span><strong id="phaseNow"></strong><small id="phaseSoundStatus" role="status"></small></div><div class="phase-buttons"><button type="button" id="phasePrev">← BACK</button><button type="button" id="phaseSignal">🔔 SIGNAL</button><button type="button" id="phaseNext">NEXT →</button></div>';$("#screen-task .timeline-wrap").before(bar);$("#phasePrev").onclick=()=>selectPhase(phaseIndex-1);$("#phaseSignal").onclick=playPhaseChime;$("#phaseNext").onclick=()=>selectPhase(phaseIndex+1);}
     bar.classList.toggle("hidden",currentMission<3);if(currentMission>=3)selectPhase(phaseIndex,false);
   }
 
@@ -72,6 +83,7 @@
 
     stopAudio();
     quietChime();
+    stopGardenMusic();
     if (window.speechSynthesis) window.speechSynthesis.cancel();
     window.scrollTo(0,0);
     document.querySelector(".screen.active")?.scrollTo(0,0);
@@ -328,7 +340,7 @@
 
   $("#storyTalkSignal")?.addEventListener("click",()=>{stopAudio(); if(window.speechSynthesis) window.speechSynthesis.cancel();playPhaseChime();});
   // When the story ends, signal the listening-to-speaking transition. Manual button remains available on Safari.
-  storyAudio?.addEventListener("ended",()=>{if($("#screen-story")?.classList.contains("active")&&storyPhase==="listen")playPhaseChime();});
+  $("#storyLookSignal")?.addEventListener("click",playPhaseChime);
   function showListening() {
     storyPhase = "listen";
     $("#storyLook").classList.add("hidden");
@@ -424,9 +436,10 @@
     focusIndex = index;
     const copy = card.cloneNode(true);
     copy.removeAttribute("tabindex"); copy.removeAttribute("role"); copy.removeAttribute("aria-label");
-    copy.querySelectorAll("button:not(.step-material-button):not(.garden-link), .num, [id]").forEach(el => { if (el.matches("button:not(.step-material-button):not(.garden-link),.num")) el.remove(); else el.removeAttribute("id"); });
+    copy.querySelectorAll("button:not(.step-material-button):not(.garden-link):not(.phase-card-control):not(.material-mini-nav), .num, [id]").forEach(el => { if (el.matches("button:not(.step-material-button):not(.garden-link):not(.phase-card-control):not(.material-mini-nav),.num")) el.remove(); else el.removeAttribute("id"); });
     copy.querySelector(".step-expand-mark")?.remove();
     $("#workFocusContent").replaceChildren(copy);
+    refreshMiniGallery(copy.querySelector(".step-material-icons")); syncMusicButtons();
     $("#workFocusCount").textContent = `STEP ${index+1} OF ${focusSteps.length}`;
     $("#workFocusPrev").disabled = index === 0;
     $("#workFocusNext").disabled = index === focusSteps.length-1;
@@ -458,6 +471,12 @@
       button.dataset.src=src; button.dataset.label=label; button.setAttribute("aria-label",`Enlarge ${label}`); button.title=label;
       const img=document.createElement("img"); img.src=src; img.alt=label; button.append(img); icons.append(button);
     });
+    icons.dataset.galleryKey=`${mission}:${n}`;
+    if(items.length){
+      const nav=document.createElement("div");nav.className="mini-gallery-nav";
+      nav.innerHTML='<button type="button" class="material-mini-nav" data-mini-dir="-1" aria-label="Previous material">‹</button><span class="mini-gallery-count"></span><button type="button" class="material-mini-nav" data-mini-dir="1" aria-label="Next material">›</button>';
+      icons.append(nav); refreshMiniGallery(icons);
+    }
     footer.append(icons);
     const expand=document.createElement("button");expand.type="button";expand.className="step-expand-mark";expand.textContent="⤢";expand.setAttribute("aria-label","Enlarge work step");footer.append(expand);
     card.append(footer);
@@ -474,6 +493,7 @@
       num.classList.add("christmas-num");
       const card = num.closest(".step");
       addStepMaterials(card,n);
+      if(card.closest("#screen-task") && currentMission>=3){const action=card.querySelector("strong")?.textContent;const btn=document.createElement("button");btn.type="button";btn.className="phase-card-control";btn.dataset.phaseStep=String(n-1);btn.dataset.phaseAction=action==="REFLECTION"?"music":action==="PRESENT"?"present":"signal";btn.textContent=action==="REFLECTION"?"♫ START REFLECTION MUSIC":action==="PRESENT"?"PRESENT START":"🔔 START STEP";card.insertBefore(btn,card.querySelector(".step-material-footer"));}
       card.classList.add("step-interactive");
       card.setAttribute("role","group");
       card.setAttribute("aria-label",`Step ${n}: ${card.querySelector("strong,b")?.textContent || "Work plan"}. Enlarge`);
@@ -488,32 +508,48 @@
     });
   }
   $("#workFocusClose").addEventListener("click",closeFocus);
-  $("#workFocusPrev").addEventListener("click",()=>showFocus(focusIndex-1));
-  $("#workFocusNext").addEventListener("click",()=>showFocus(focusIndex+1));
+  $("#workFocusPrev").addEventListener("click",()=>{showFocus(focusIndex-1);if(currentMission>=3&&focusReturn?.closest("#screen-task"))selectPhase(focusIndex,false);});
+  $("#workFocusNext").addEventListener("click",()=>{const next=focusIndex+1;showFocus(next);if(currentMission>=3&&focusReturn?.closest("#screen-task"))selectPhase(next,false);});
   focusModal.addEventListener("click", e=>{if(e.target===focusModal) closeFocus();});
   // Independent material viewer: stays above the work-step dialog.
   const materialModal=document.createElement("div");
   materialModal.className="modal hidden"; materialModal.id="stepMaterialModal";
   materialModal.setAttribute("role","dialog"); materialModal.setAttribute("aria-modal","true"); materialModal.setAttribute("aria-labelledby","stepMaterialTitle");
-  materialModal.innerHTML='<div class="modal-card step-material-view"><button type="button" class="modal-close" aria-label="Close material">×</button><h2 id="stepMaterialTitle"></h2><div class="material-zoom-controls"><button type="button" data-z="-1">−</button><button type="button" data-z="0">100%</button><button type="button" data-z="1">+</button></div><div class="material-scroll"><img alt=""></div><button type="button" class="primary mission-back step-material-back">← BACK TO STEP</button></div>';
+  materialModal.innerHTML='<div class="modal-card step-material-view"><button type="button" class="modal-close" aria-label="Close material">×</button><h2 id="stepMaterialTitle"></h2><div class="material-gallery-nav"><button type="button" data-material-prev aria-label="Previous material">←</button><span id="materialCounter"></span><button type="button" data-material-next aria-label="Next material">→</button></div><div class="material-scroll"><img alt="" draggable="false"></div><div class="material-gallery-bottom"><div class="material-zoom-controls"><button type="button" data-z="-1">−</button><button type="button" data-z="0">100%</button><button type="button" data-z="1">+</button></div><button type="button" class="primary mission-back step-material-back">← BACK</button></div><p class="material-hint">Swipe left or right · Wischen</p></div>';
   document.body.append(materialModal);
-  let materialReturn=null, zoom=1;
-  function setZoom(z){zoom=Math.max(1,Math.min(4,z));const img=materialModal.querySelector("img");img.style.width=(zoom*100)+"%";img.style.maxWidth="none";img.style.maxHeight=zoom===1?"60vh":"none";img.style.objectFit="contain";}
-  materialModal.addEventListener("click",e=>{const b=e.target.closest("[data-z]");if(b)setZoom(Number(b.dataset.z)===0?1:zoom+Number(b.dataset.z)*.5);});
-  function closeStepMaterial(){materialModal.classList.add("hidden"); materialModal.querySelector("img").removeAttribute("src"); materialReturn?.focus({preventScroll:true}); materialReturn=null;}
-  document.addEventListener("click", e=>{
-    const button=e.target.closest(".step-material-button, .need-card[data-material], .need-card.zoomable[data-image], .role-preview.zoomable[data-image], .help-grid .zoomable[data-image]"); if(!button)return;
-    $("#imageModal").classList.add("hidden");
-    e.preventDefault(); materialReturn=button;
-    materialModal.querySelector("h2").textContent=button.dataset.label || button.textContent.trim() || button.querySelector("img")?.alt || "Material";
-    const image=materialModal.querySelector("img"); image.src=button.dataset.src || button.dataset.material || button.dataset.image; image.alt=materialModal.querySelector("h2").textContent; setZoom(1);
-    materialModal.classList.remove("hidden"); materialModal.querySelector(".modal-close").focus();
-  });
-  materialModal.addEventListener("click",e=>{if(e.target===materialModal||e.target.closest(".modal-close,.step-material-back"))closeStepMaterial();});
-  document.addEventListener("keydown",e=>{if(e.key!=="Escape")return; if(!materialModal.classList.contains("hidden")){e.preventDefault();closeStepMaterial();}else if(!focusModal.classList.contains("hidden")){e.preventDefault();closeFocus();}});
+  let materialReturn=null, zoom=1, gallery=[], galleryIndex=0, touchStart=null, galleryKey=null;
+  function refreshMiniGallery(group){if(!group)return;const buttons=[...group.querySelectorAll(".step-material-button")];if(!buttons.length)return;const i=Math.max(0,Math.min(buttons.length-1,materialPositions.get(group.dataset.galleryKey)||0));buttons.forEach((b,j)=>b.hidden=j!==i);const counter=group.querySelector(".mini-gallery-count");if(counter)counter.textContent=`${i+1} / ${buttons.length}`;const prev=group.querySelector('[data-mini-dir="-1"]'),next=group.querySelector('[data-mini-dir="1"]');if(prev)prev.disabled=i===0;if(next)next.disabled=i===buttons.length-1;}
+  function rememberMaterial(key,index){if(!key)return;materialPositions.set(key,index);document.querySelectorAll(".step-material-icons").forEach(g=>{if(g.dataset.galleryKey===key)refreshMiniGallery(g);});}
+  function moveMini(group,dir){const count=group.querySelectorAll(".step-material-button").length;rememberMaterial(group.dataset.galleryKey,Math.max(0,Math.min(count-1,(materialPositions.get(group.dataset.galleryKey)||0)+dir)));}
+  document.addEventListener("click",e=>{const b=e.target.closest(".material-mini-nav");if(b){e.preventDefault();moveMini(b.closest(".step-material-icons"),Number(b.dataset.miniDir));}});
+  let miniStart=null, suppressMiniClick=0;
+  document.addEventListener("pointerdown",e=>{const g=e.target.closest(".step-material-icons");if(g&&!e.target.closest(".material-mini-nav")&&e.isPrimary)miniStart={g,x:e.clientX,y:e.clientY,id:e.pointerId};});
+  document.addEventListener("pointercancel",()=>miniStart=null);
+  document.addEventListener("pointerup",e=>{if(!miniStart||miniStart.id!==e.pointerId)return;const {g,x,y}=miniStart;miniStart=null;const dx=e.clientX-x,dy=e.clientY-y;if(Math.abs(dx)>35&&Math.abs(dx)>Math.abs(dy)*1.3){moveMini(g,dx<0?1:-1);suppressMiniClick=Date.now()+450;}});
+  document.addEventListener("click",e=>{if(Date.now()<suppressMiniClick&&e.target.closest(".step-material-icons")){e.preventDefault();e.stopImmediatePropagation();}},true);
+  const scrollArea=materialModal.querySelector(".material-scroll");
+  function setZoom(z){zoom=Math.max(1,Math.min(4,z));const img=scrollArea.querySelector("img");img.style.width=(zoom*100)+"%";img.style.maxWidth="none";img.style.maxHeight=zoom===1?"100%":"none";img.style.height=zoom===1?"100%":"auto";scrollArea.classList.toggle("zoomed",zoom>1);materialModal.querySelector('[data-z="0"]').textContent=Math.round(zoom*100)+"%";if(zoom===1){scrollArea.scrollTop=0;scrollArea.scrollLeft=0;}}
+  function itemOf(button){return {src:button.dataset.src||button.dataset.material||button.dataset.image,label:button.dataset.label||button.textContent.trim()||button.querySelector("img")?.alt||"Material"};}
+  function showMaterial(index){if(index<0||index>=gallery.length)return;galleryIndex=index;rememberMaterial(galleryKey,index);const item=gallery[index];materialModal.querySelector("h2").textContent=item.label;const image=scrollArea.querySelector("img");image.src=item.src;image.alt=item.label;setZoom(1);$("#materialCounter").textContent=`${index+1} / ${gallery.length}`;materialModal.querySelector("[data-material-prev]").disabled=index===0;materialModal.querySelector("[data-material-next]").disabled=index===gallery.length-1;materialModal.querySelector(".material-hint").hidden=gallery.length<2;}
+  function closeStepMaterial(){materialModal.classList.add("hidden");scrollArea.querySelector("img").removeAttribute("src");const returnButton=materialReturn?.closest(".step-material-icons")?.querySelector(".step-material-button:not([hidden])")||materialReturn;returnButton?.focus({preventScroll:true});materialReturn=null;galleryKey=null;}
+  function openMaterials(button){const group=button.closest(".step-material-icons");if(!group)return;const candidates=[...group.querySelectorAll(".step-material-button")];gallery=candidates.map(itemOf).filter(x=>x.src);if(!gallery.length)return;galleryKey=group.dataset.galleryKey;materialReturn=button;$("#imageModal").classList.add("hidden");materialModal.classList.remove("hidden");showMaterial(Math.max(0,candidates.indexOf(button)));materialModal.querySelector(".modal-close").focus();}
+  document.addEventListener("click",e=>{const button=e.target.closest(".step-material-button");if(!button)return;e.preventDefault();openMaterials(button);});
+  materialModal.addEventListener("click",e=>{const b=e.target.closest("[data-z]");if(b)setZoom(Number(b.dataset.z)===0?1:zoom+Number(b.dataset.z)*.5);if(e.target.closest("[data-material-prev]"))showMaterial(galleryIndex-1);if(e.target.closest("[data-material-next]"))showMaterial(galleryIndex+1);if(e.target===materialModal||e.target.closest(".modal-close,.step-material-back"))closeStepMaterial();});
+  let pinch=null;
+  const distance=ts=>Math.hypot(ts[0].clientX-ts[1].clientX,ts[0].clientY-ts[1].clientY);
+  scrollArea.addEventListener("touchstart",e=>{if(e.touches.length===2){pinch={distance:distance(e.touches),zoom};touchStart=null;e.preventDefault();}else if(zoom===1&&e.touches.length===1){touchStart=[e.touches[0].clientX,e.touches[0].clientY];}else touchStart=null;},{passive:false});
+  scrollArea.addEventListener("touchmove",e=>{if(pinch&&e.touches.length===2){e.preventDefault();setZoom(pinch.zoom*distance(e.touches)/Math.max(1,pinch.distance));}},{passive:false});
+  scrollArea.addEventListener("touchend",e=>{if(pinch){if(!e.touches.length)pinch=null;touchStart=null;return;}if(!touchStart||zoom!==1)return;const t=e.changedTouches[0],dx=t.clientX-touchStart[0],dy=t.clientY-touchStart[1];touchStart=null;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.3)showMaterial(galleryIndex+(dx<0?1:-1));},{passive:true});
+  scrollArea.addEventListener("touchcancel",()=>{touchStart=null;pinch=null;});
+  let mouseSwipe=null;
+  scrollArea.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"&&zoom===1){mouseSwipe=[e.clientX,e.clientY];scrollArea.setPointerCapture(e.pointerId);}});
+  scrollArea.addEventListener("pointerup",e=>{if(!mouseSwipe)return;const [x,y]=mouseSwipe;mouseSwipe=null;const dx=e.clientX-x,dy=e.clientY-y;if(zoom===1&&Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.3)showMaterial(galleryIndex+(dx<0?1:-1));});
+  scrollArea.addEventListener("pointercancel",()=>mouseSwipe=null);
+  document.addEventListener("keydown",e=>{if(!materialModal.classList.contains("hidden")){if(e.key==="Escape"){e.preventDefault();closeStepMaterial();}if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();showMaterial(galleryIndex+(e.key==="ArrowRight"?1:-1));}}else if(e.key==="Escape"&&!focusModal.classList.contains("hidden")){e.preventDefault();closeFocus();}});
   decorateWorkPlan();
 
-  document.addEventListener("click", e=>{const b=e.target.closest(".garden-link");if(!b)return;selectPhase(b.dataset.garden==="entry"?3:4,false); if(b.dataset.garden==="present"){location.href=`present.html?mission=${currentMission}`;}else{location.href=`reflection.html?mission=${currentMission}&view=${b.dataset.garden}&return=1`;}});
+  document.addEventListener("click", e=>{const b=e.target.closest(".garden-link");if(!b)return;selectPhase(b.dataset.garden==="entry"?3:4,false); if(b.dataset.garden==="entry"){openGarden();}else if(b.dataset.garden==="present"){stopGardenMusic();location.href=`present.html?mission=${currentMission}`;}else{location.href=`reflection.html?mission=${currentMission}&view=${b.dataset.garden}&return=1`;}});
+  document.addEventListener("click",e=>{const b=e.target.closest(".phase-card-control");if(!b)return;selectPhase(Number(b.dataset.phaseStep),true);if(b.dataset.phaseAction==="music"){if(gardenMusic.paused)startGardenMusic().catch(()=>{const st=$("#phaseSoundStatus");if(st)st.textContent="Bitte Musik erneut starten.";});else{stopGardenMusic();closeFocus();selectPhase(4,true);}syncMusicButtons();}else if(b.dataset.phaseAction==="present"){stopGardenMusic();closeFocus();}else playPhaseChime();});
   $("#teacherResetModal .teacher-reset-actions")?.insertAdjacentHTML("beforeend", '<button type="button" id="gardenAdmin">REFLECTION OVERVIEW</button>');
   $("#gardenAdmin")?.addEventListener("click",()=>location.href="reflection.html?mission=3&view=teacher");
   renderWords("decorations", "#wordGrid");
