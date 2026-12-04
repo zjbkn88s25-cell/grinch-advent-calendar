@@ -90,7 +90,7 @@
 
     stopAudio();
     quietChime();
-    stopGardenMusic();
+    if(name === "home") stopGardenMusic();
     if (window.speechSynthesis) window.speechSynthesis.cancel();
     window.scrollTo(0,0);
     document.querySelector(".screen.active")?.scrollTo(0,0);
@@ -99,11 +99,13 @@
     } else {
       music.pause();
     }
+    if(boardNav) updateBoardNav();
   }
 
   function openMission(n) {
     currentMission = n;
     phaseIndex = 0;
+    missionWordsVisible=false;
     finalPart = 1;
     const m = SITE_DATA.missions[n];
     $("#storyMissionLabel").textContent = `MISSION ${n} · ${m.name.toUpperCase()}`;
@@ -191,7 +193,7 @@
         const cover=document.createElement("span");cover.className="word-cover";cover.setAttribute("aria-hidden","true");wrap.append(cover);b.append(wrap);
         const item=document.createElement("div");item.className="mission-word-item";item.append(b);
         const enlarge=document.createElement("button");enlarge.type="button";enlarge.className="mission-word-enlarge";enlarge.textContent="⤢";enlarge.setAttribute("aria-label","Enlarge picture card");
-        enlarge.onclick=()=>{const dialog=$("#missionWordZoom");dialog.querySelector("img").src=img;dialog.showModal();};item.append(enlarge);grid.append(item);
+        enlarge.onclick=()=>{const dialog=$("#missionWordZoom");dialog.querySelector("img").src=img;dialog.show();};item.append(enlarge);grid.append(item);
       }else grid.appendChild(b);
     });
   }
@@ -200,7 +202,7 @@
     const m = SITE_DATA.missions[currentMission];
     $("#missionWordsTitle").textContent = categoryTitles[m.wordCategory] || m.name;
     renderWords(m.wordCategory, "#missionWordGrid");
-    updateWordVisibility(false);
+    updateWordVisibility(missionWordsVisible);
     show("mission-words");
   }
 
@@ -485,14 +487,17 @@
     copy.querySelector(".step-expand-mark")?.remove();
     $("#workFocusContent").replaceChildren(copy);
     refreshMiniGallery(copy.querySelector(".step-material-icons")); syncMusicButtons();
+    if(currentMission===3 && [1,2,4].includes(index) && card.closest("#screen-task")){if(index===1)copy.querySelector(".step-material-footer")?.remove();else copy.classList.add("board-compact-material");addBoardClues(copy);}
     $("#workFocusCount").textContent = `STEP ${index+1} OF ${focusSteps.length}`;
     $("#workFocusPrev").disabled = index === 0;
     $("#workFocusNext").disabled = index === focusSteps.length-1;
     focusModal.classList.remove("hidden");
+    updateBoardNav();
   }
   function closeFocus() {
     focusModal.classList.add("hidden");
     focusReturn?.querySelector(".step-expand-mark")?.focus({preventScroll:true});
+    if(boardNav) updateBoardNav();
   }
   const trackerMaterials = [["team-role-tracker-4.jpg","Role Tracker · 4"],["team-role-tracker-5.jpg","Role Tracker · 5"]];
   const roleCard = ["mission1-role-cards.png","Role Cards"];
@@ -567,9 +572,9 @@
   materialModal.innerHTML='<div class="modal-card step-material-view"><button type="button" class="modal-close" aria-label="Close material">×</button><h2 id="stepMaterialTitle"></h2><div class="material-gallery-nav"><button type="button" data-material-prev aria-label="Previous material">←</button><span id="materialCounter"></span><button type="button" data-material-next aria-label="Next material">→</button></div><div class="material-scroll"><img alt="" draggable="false"></div><div class="material-gallery-bottom"><button type="button" class="primary feast-link" id="materialMarkFeast" hidden>MARK THE PICTURES</button><div class="material-zoom-controls"><button type="button" data-z="-1">−</button><button type="button" data-z="0">100%</button><button type="button" data-z="1">+</button></div><button type="button" class="primary mission-back step-material-back">← BACK</button></div><p class="material-hint">Swipe left or right · Wischen</p></div>';
   document.body.append(materialModal);
   let materialReturn=null, zoom=1, gallery=[], galleryIndex=0, touchStart=null, galleryKey=null;
-  function refreshMiniGallery(group){if(!group)return;const buttons=[...group.querySelectorAll(".step-material-button")];if(!buttons.length)return;const i=Math.max(0,Math.min(buttons.length-1,materialPositions.get(group.dataset.galleryKey)||0));buttons.forEach((b,j)=>b.hidden=j!==i);const counter=group.querySelector(".mini-gallery-count");if(counter)counter.textContent=`${i+1} / ${buttons.length}`;const prev=group.querySelector('[data-mini-dir="-1"]'),next=group.querySelector('[data-mini-dir="1"]');if(prev)prev.disabled=i===0;if(next)next.disabled=i===buttons.length-1;}
+  function refreshMiniGallery(group){if(!group)return;const buttons=[...group.querySelectorAll(".step-material-button")];if(!buttons.length)return;const i=Math.max(0,Math.min(buttons.length-1,materialPositions.get(group.dataset.galleryKey)||0));buttons.forEach((b,j)=>b.hidden=group.classList.contains("board-four")?Math.floor(j/4)!==Math.floor(i/4):j!==i);const counter=group.querySelector(".mini-gallery-count");if(counter)counter.textContent=group.classList.contains("board-four")?`${Math.floor(i/4)*4+1}–${Math.min(buttons.length,Math.floor(i/4)*4+4)} / ${buttons.length}`:`${i+1} / ${buttons.length}`;const prev=group.querySelector('[data-mini-dir="-1"]'),next=group.querySelector('[data-mini-dir="1"]');if(prev)prev.disabled=group.classList.contains("board-four")?i<4:i===0;if(next)next.disabled=group.classList.contains("board-four")?Math.floor(i/4)===Math.floor((buttons.length-1)/4):i===buttons.length-1;}
   function rememberMaterial(key,index){if(!key)return;materialPositions.set(key,index);document.querySelectorAll(".step-material-icons").forEach(g=>{if(g.dataset.galleryKey===key)refreshMiniGallery(g);});}
-  function moveMini(group,dir){const count=group.querySelectorAll(".step-material-button").length;rememberMaterial(group.dataset.galleryKey,Math.max(0,Math.min(count-1,(materialPositions.get(group.dataset.galleryKey)||0)+dir)));}
+  function moveMini(group,dir){const count=group.querySelectorAll(".step-material-button").length;rememberMaterial(group.dataset.galleryKey,Math.max(0,Math.min(count-1,(materialPositions.get(group.dataset.galleryKey)||0)+dir*(group.classList.contains("board-four")?4:1))));}
   document.addEventListener("click",e=>{const b=e.target.closest(".material-mini-nav");if(b){e.preventDefault();moveMini(b.closest(".step-material-icons"),Number(b.dataset.miniDir));}});
   let miniStart=null, suppressMiniClick=0;
   document.addEventListener("pointerdown",e=>{const g=e.target.closest(".step-material-icons");if(g&&!e.target.closest(".material-mini-nav")&&e.isPrimary)miniStart={g,x:e.clientX,y:e.clientY,id:e.pointerId};});
@@ -597,11 +602,31 @@
   document.addEventListener("keydown",e=>{if(!materialModal.classList.contains("hidden")){if(e.key==="Escape"){e.preventDefault();closeStepMaterial();}if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();showMaterial(galleryIndex+(e.key==="ArrowRight"?1:-1));}}else if(e.key==="Escape"&&!focusModal.classList.contains("hidden")){e.preventDefault();closeFocus();}});
   decorateWorkPlan();
 
-  document.addEventListener("click", e=>{const b=e.target.closest(".garden-link:not(.puzzle-link):not(.feast-link)");if(!b)return;selectPhase(b.dataset.garden==="entry"?reflectionPhase():presentPhase(),false); if(b.dataset.garden==="entry"){openGarden();}else if(b.dataset.garden==="present"){stopGardenMusic();location.href=currentMission===3?"mission3-present.html":`present.html?mission=${currentMission}`;}else{location.href=`reflection.html?mission=${currentMission}&view=${b.dataset.garden}&return=1`;}});
+  document.addEventListener("click", e=>{const b=e.target.closest(".garden-link:not(.puzzle-link):not(.feast-link)");if(!b)return;selectPhase(b.dataset.garden==="entry"?reflectionPhase():presentPhase(),false); if(b.dataset.garden==="entry"){openGarden();}else if(b.dataset.garden==="present"){openBoardPresentation();}else{openBoardPage(`reflection.html?mission=${currentMission}&view=${b.dataset.garden}&return=1`,"Our Growing Journey");}});
   document.addEventListener("click",e=>{const b=e.target.closest(".phase-card-control");if(!b)return;selectPhase(Number(b.dataset.phaseStep),true);if(b.dataset.phaseAction==="music"){if(gardenMusic.paused)startGardenMusic().catch(()=>{const st=$("#phaseSoundStatus");if(st)st.textContent="Bitte Musik erneut starten.";});else{stopGardenMusic();closeFocus();selectPhase(presentPhase(),true);}syncMusicButtons();}else if(b.dataset.phaseAction==="present"){stopGardenMusic();closeFocus();}else playPhaseChime();});
   let feastFrame=null;document.addEventListener("click",e=>{if(!e.target.closest(".feast-link")||feastFrame)return;feastFrame=document.createElement("iframe");feastFrame.title="Mark the Christmas Feast pictures";feastFrame.src="mission3-feast-board.html";feastFrame.style.cssText="position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147483000;background:#faf5e8";document.body.append(feastFrame);});window.addEventListener("message",e=>{if(feastFrame&&e.source===feastFrame.contentWindow&&e.origin===location.origin&&e.data?.type==="closeFeastBoard"){feastFrame.remove();feastFrame=null;}});
   $("#teacherResetModal .teacher-reset-actions")?.insertAdjacentHTML("beforeend", '<button type="button" id="gardenAdmin">REFLECTION OVERVIEW</button>');
   $("#gardenAdmin")?.addEventListener("click",()=>location.href="reflection.html?mission=3&view=teacher");
   renderWords("decorations", "#wordGrid");
+  // Persistent teaching navigation. No automatic chime or code changes.
+  var boardNav=document.createElement("nav");boardNav.id="boardNav";boardNav.className="board-nav hidden";boardNav.setAttribute("aria-label","Mission navigation");
+  boardNav.innerHTML=`<div class="board-nav-main"><button data-board="home">⌂ HOME</button><button data-board="look">LOOK</button><button data-board="words">WORDS</button><button data-board="listen">LISTEN</button><button data-board="goal">GOAL</button><button data-board="overview">WORK PLAN</button><button data-board="reflect">REFLECTION</button><button data-board="present">PRESENT</button><button data-board="chime" aria-label="Play chime">🔔</button><button data-board="music">♫ START</button><button data-board="fullscreen" aria-label="Fullscreen">⛶</button></div><div class="board-step-nav" aria-label="Work steps"></div>`;
+  document.body.append(boardNav);
+  let boardPage=null;
+  function openBoardPage(src,title){if(boardPage)boardPage.remove();boardPage=document.createElement("iframe");boardPage.className="board-subpage";boardPage.title=title;boardPage.src=src;boardPage.allow="autoplay; fullscreen";document.body.append(boardPage);const frame=boardPage;frame.addEventListener("load",()=>{try{if(frame!==boardPage)return;const doc=frame.contentDocument;if(!doc)return;if(frame.contentWindow.location.pathname.endsWith("/index.html")){frame.remove();boardPage=null;goOverview();return;}if(src.startsWith("present.html")){const back=doc.querySelector("button");if(back)back.onclick=()=>{frame.remove();boardPage=null;updateBoardNav();};}}catch{}});updateBoardNav();}
+  function openBoardPresentation(){openBoardPage(currentMission===3?"mission3-present.html":`present.html?mission=${currentMission}`,"Present & Check");}
+  function clearBoardOverlays(){if(boardPage){boardPage.remove();boardPage=null;}if(gardenFrame){gardenFrame.remove();gardenFrame=null;}if(puzzleFrame){puzzleFrame.remove();puzzleFrame=null;}if(feastFrame){feastFrame.remove();feastFrame=null;}closeStepMaterial();focusModal.classList.add("hidden");$("#imageModal")?.classList.add("hidden");if($("#missionWordZoom")?.open)$("#missionWordZoom").close();document.querySelectorAll(".board-goal-dialog[open]").forEach(d=>d.close());}
+  window.addEventListener("message",e=>{if(boardPage&&e.source===boardPage.contentWindow&&e.origin===location.origin&&e.data?.type==="closeFeastBoard"){boardPage.remove();boardPage=null;updateBoardNav();}});
+  function goOverview(){if(currentMission===1)show("mission1");else showTask();}
+  function updateBoardNav(){const active=$(".screen.active")?.id;const visible=["screen-story","screen-mission-words","screen-task","screen-mission1","screen-escape","screen-team-intro","screen-words"].includes(active);boardNav.classList.toggle("hidden",!visible);document.body.classList.toggle("board-navigation",visible);const activeKey=boardPage?"present":active==="screen-story"?storyPhase:active==="screen-mission-words"?"words":active==="screen-task"||active==="screen-mission1"?"overview":"";boardNav.querySelectorAll("[data-board]").forEach(b=>b.setAttribute("aria-current",b.dataset.board===activeKey?"page":"false"));boardNav.querySelector('[data-board="present"]').hidden=currentMission<3;boardNav.querySelector('[data-board="reflect"]').hidden=currentMission<3;boardNav.querySelector('[data-board="chime"]').hidden=active==="screen-story"&&storyPhase==="look";boardNav.querySelector('[data-board="words"]').disabled=!SITE_DATA.missions[currentMission]?.wordCategory;boardNav.querySelector('[data-board="music"]').textContent=gardenMusic.paused?"♫ START":"■ STOP";const cards=active==="screen-mission1"?[...$("#screen-mission1").querySelectorAll(".timeline .step")]:phaseCards();const row=boardNav.querySelector(".board-step-nav");row.replaceChildren();if(active==="screen-task"||active==="screen-mission1"||!focusModal.classList.contains("hidden")||boardPage){cards.forEach((card,i)=>{const b=document.createElement("button");b.dataset.boardStep=i;b.textContent=`${i+1} · ${card.querySelector("strong")?.textContent||"WORK"}`;if(!focusModal.classList.contains("hidden")&&i===focusIndex)b.setAttribute("aria-current","step");row.append(b);});}requestAnimationFrame(fitBoard);}
+  function fitBoard(){const h=boardNav.classList.contains("hidden")?0:boardNav.getBoundingClientRect().height;document.documentElement.style.setProperty("--board-nav-height",`${h}px`);const layout=$(".screen.active .task-layout,.screen.active .mission1-layout");if(!layout)return;layout.style.zoom="";if(!matchMedia("(min-width:1000px) and (min-aspect-ratio:4/3)").matches)return;const available=window.innerHeight-$(".topbar").getBoundingClientRect().height-h-20;const natural=layout.getBoundingClientRect().height;if(natural>available&&available>0)layout.style.zoom=Math.max(.45,available/natural);}
+  if(window.ResizeObserver)new ResizeObserver(()=>{document.documentElement.style.setProperty("--board-nav-height",`${boardNav.classList.contains("hidden")?0:boardNav.getBoundingClientRect().height}px`);}).observe(boardNav);
+  window.addEventListener("resize",fitBoard);document.addEventListener("fullscreenchange",fitBoard);
+  gardenMusic.addEventListener("play",updateBoardNav);gardenMusic.addEventListener("pause",updateBoardNav);
+  boardNav.addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;const action=b.dataset.board;if(action==="chime"){playPhaseChime();return;}if(action==="music"){if(gardenMusic.paused)startGardenMusic().catch(()=>{b.textContent="TRY AGAIN";});else stopGardenMusic();return;}if(action==="fullscreen"){try{if(document.fullscreenElement)await document.exitFullscreen();else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();else alert("Use your browser’s fullscreen or Add to Home Screen option.");}catch{alert("Fullscreen is not available in this browser.");}return;}clearBoardOverlays();if(b.dataset.boardStep!==undefined){goOverview();const cards=[...$(".screen.active .timeline-wrap").querySelectorAll(".step")];const i=Number(b.dataset.boardStep);if(!cards[i])return;focusSteps=cards;focusReturn=cards[i];selectPhase(i,false);showFocus(i);return;}if(action==="home")show("home");else if(action==="look"){const remembered=phaseIndex,wordsVisible=missionWordsVisible;openMission(currentMission);phaseIndex=remembered;missionWordsVisible=wordsVisible;}else if(action==="words")showWordsForMission();else if(action==="listen")showListening();else if(action==="overview")goOverview();else if(action==="goal"){goOverview();if(currentMission!==1)enlargeGoal();}else if(action==="reflect"){goOverview();const cards=phaseCards();const i=reflectionPhase();focusSteps=cards;focusReturn=cards[i];selectPhase(i,false);showFocus(i);}else if(action==="present"){goOverview();openBoardPresentation();}updateBoardNav();});
+  function addBoardClues(copy){const container=document.createElement("div");container.className="board-clue-groups";for(const [title,start,count,key] of [["MUST DO",1,8,"must"],["SPEEDY SLEIGH · EXTRA",9,4,"extra"]]){const section=document.createElement("section");section.className="board-clue-section "+key;const heading=document.createElement("h3");heading.textContent=title;section.append(heading);const group=document.createElement("div");group.className="step-material-icons board-four";group.dataset.galleryKey=`3:clues:${key}`;for(let i=start;i<start+count;i++){const b=document.createElement("button");b.type="button";b.className="step-material-button";b.dataset.src=`present-clue-${i}.webp`;b.dataset.label=`${title} · Clue ${i-start+1}`;const img=document.createElement("img");img.src=b.dataset.src;img.alt=b.dataset.label;b.append(img);group.append(b);}const nav=document.createElement("div");nav.className="mini-gallery-nav";nav.innerHTML='<button type="button" class="material-mini-nav" data-mini-dir="-1" aria-label="Previous four cards">‹</button><span class="mini-gallery-count"></span><button type="button" class="material-mini-nav" data-mini-dir="1" aria-label="Next four cards">›</button>';group.append(nav);section.append(group);container.append(section);refreshMiniGallery(group);}copy.append(container);}
+  // Goal can be read in enlarged view without changing lesson phase.
+  const goal=$("#screen-task .goal-strip");goal?.setAttribute("tabindex","0");goal?.setAttribute("role","button");function enlargeGoal(){const d=document.createElement("dialog");d.className="board-goal-dialog";const close=document.createElement("button");close.textContent="× CLOSE";close.onclick=()=>d.close();const title=document.createElement("h2");title.textContent=$("#goalText").textContent;d.append(close,title);document.body.append(d);d.addEventListener("close",()=>d.remove());d.show();}goal?.addEventListener("click",enlargeGoal);goal?.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();enlargeGoal();}});
+  updateBoardNav();
   const resume=Number(new URLSearchParams(location.search).get("resume")); if(resume>=3&&resume<=6&&unlocked().has(resume)){openMission(resume);if(resume===6){finalPart=2;storyAudio.src=SITE_DATA.missions[6].secondAudio;$("#storyImage").src=SITE_DATA.missions[6].secondImage;$("#storyMissionLabel").textContent="MISSION 6 · FINALE · PART 2";}showListening();let remembered=0;try{remembered=Number(sessionStorage.getItem("whovillePhase"+resume))||0}catch{}phaseIndex=new URLSearchParams(location.search).get("phase")==="present"?presentPhase():remembered;showTask();selectPhase(phaseIndex,true);history.replaceState(null,"",location.pathname);}
 })();
