@@ -662,3 +662,164 @@ body:has(#stepMaterialModal:not(.hidden)) .board-nav.compact-steps .board-step-n
  body.lesson-timer-visible #screen-task.active .steps-row,body.lesson-timer-visible #screen-mission1.active .timeline{width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box}
  body.lesson-timer-visible .timeline-wrap .step-interactive{min-width:0!important;max-width:100%!important}
 }
+
+/* 2026-12-06: compact classroom controls; actual task artwork and mission progress. */
+#miniJourney{display:inline-flex;align-items:center;justify-content:center;gap:5px;flex-shrink:0;justify-self:end;padding:4px 8px;border:1px solid #d5b65c;border-radius:20px;background:#791e29;color:#fff4d8;cursor:pointer;min-width:0;min-height:32px!important;white-space:nowrap;line-height:1;font-family:system-ui,sans-serif;grid-area:progress;box-sizing:border-box}
+#miniJourney .progress-chip{position:relative;display:grid;place-items:center;width:22px;height:22px;flex:none;border:1px solid #d5b65c;border-radius:50%;font-size:12px;font-weight:800;box-sizing:border-box}
+#miniJourney .progress-done{color:#fff;background:#548b31;border-color:#a9d478;box-shadow:0 0 6px #9cdb72a0}
+#miniJourney .progress-current{background:#e8c264;color:#513711;border-color:#fff1b8;box-shadow:0 0 0 1px #e8c264}
+#miniJourney .progress-secret{background:#f5e7c8;color:#725934}
+#miniJourney small{position:absolute;top:-3px;right:-3px;background:#36583b;color:#fff;border-radius:50%;font:800 8px/11px system-ui;width:11px;height:11px;border:1px solid #e8f0d8;text-align:center}
+#miniJourney .progress-finale{font-size:16px;line-height:1;color:#e8c264}
+.topbar{grid-template-columns:minmax(0,1fr) auto auto auto;grid-template-areas:"brand nav music progress";gap:8px;align-items:center}
+.topbar .brand{grid-area:brand}.topbar>nav{grid-area:nav}.topbar>.music-btn{grid-area:music}
+body.board-navigation .topbar{min-height:38px!important;padding:4px 1.5vw;grid-template-columns:minmax(0,1fr) auto!important;grid-template-areas:"brand progress";justify-items:stretch}
+body.board-navigation .topbar>nav,body.board-navigation .topbar>.music-btn{display:none!important}
+body.board-navigation .topbar .brand{color:#fff4d8;text-align:left;font-size:clamp(14px,1.35vw,22px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;justify-self:start}
+/* The progress header remains accessible even when an embedded activity is open. */
+body.board-navigation:has(#workFocusModal:not(.hidden),#stepMaterialModal:not(.hidden),#imageModal:not(.hidden),iframe.board-subpage,iframe.garden-frame,iframe[src="reflection-puzzle.html"],iframe[src="mission3-feast-board.html"]) .topbar{position:fixed;top:0;left:0;right:0;z-index:2147483400;width:100%;box-sizing:border-box}
+body.board-navigation #workFocusModal,body.board-navigation #stepMaterialModal,body.board-navigation #imageModal{top:var(--board-top-height,38px)!important}
+body.board-navigation #workFocusModal .work-focus-card{height:calc(100dvh - var(--board-top-height,38px) - var(--board-nav-height) - 16px)!important}
+body.board-navigation #stepMaterialModal .modal-card,body.board-navigation #imageModal .modal-card{max-height:calc(100dvh - var(--board-top-height,38px) - var(--board-nav-height) - 16px)!important}
+body.board-navigation>iframe{top:var(--board-top-height,38px)!important;height:calc(100dvh - var(--board-top-height,38px) - var(--board-nav-height))!important}
+/* Journey cards use the original full task artwork, not cropped symbolic icons. */
+#christmasJourney{width:min(95%,1280px)}
+.journey-track{grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;position:relative}
+.journey-item{position:relative;min-width:0;min-height:0;padding:5px;justify-content:center;gap:4px;box-sizing:border-box;overflow:hidden}
+.journey-item img{width:100%;height:clamp(48px,10vh,105px);object-fit:contain;display:block}
+.journey-item>span:not(.journey-check){white-space:normal;line-height:1.13;text-align:center;font-size:clamp(9px,1vw,16px)}
+.journey-item.journey-done{cursor:pointer;animation:journeyReveal .6s ease-out both}
+@keyframes journeyReveal{from{box-shadow:0 0 0 0 #83cf3b99}to{box-shadow:0 0 12px #6cbd48,inset 0 0 8px #8bd25877}}
+@media(prefers-reduced-motion:reduce){.journey-item.journey-done{animation:none}}
+.journey-item.journey-finale{background:#98252c;color:#fff1c8;border:2px solid #d5b65c}
+.journey-video-icon{position:relative;width:100%;display:flex;justify-content:center;align-items:center}
+.journey-video-icon .journey-play{position:absolute;bottom:2px;right:7px;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#fff4d5;color:#98252c;border:1px solid #d5b65c;font-size:15px}
+#journeyOverlay[hidden],#journeyVideo[hidden]{display:none!important}
+#journeyOverlay,#journeyVideo{position:fixed;inset:0;z-index:2147483570;display:grid;place-items:center;background:#24371c99;padding:clamp(8px,2vw,24px);box-sizing:border-box;overflow:auto;color:#62482c}
+#journeyVideo{z-index:2147483580}
+body.board-navigation #journeyOverlay,body.board-navigation #journeyVideo{bottom:var(--board-nav-height,0px);top:var(--board-top-height,0px)}
+.journey-overlay-card,.journey-video-card{position:relative;width:min(1320px,100%);box-sizing:border-box;max-height:100%;overflow:auto;border:2px solid #d5b65c;border-radius:18px;background:linear-gradient(180deg,#fff9ec,#f7e9cd);padding:clamp(12px,2.4vw,36px);box-shadow:0 8px 26px #30251f44;display:flex;flex-direction:column;align-items:center;gap:clamp(10px,2vh,20px)}
+.journey-overlay-card h2,.journey-video-card h2{color:#98252c;font-size:clamp(18px,2.2vw,36px);margin:0 36px;text-align:center;line-height:1.15}
+.journey-overlay-card p{color:#36583b;font-weight:bold;text-align:center;margin:0;font-size:clamp(13px,1.3vw,21px)}
+.journey-overlay-card .journey-track{width:100%;gap:clamp(4px,1vw,14px)}
+.journey-overlay-card .journey-item{min-height:clamp(100px,25vh,220px);padding:7px;gap:8px}
+.journey-overlay-card .journey-item img{height:clamp(68px,21vh,180px)}
+.journey-overlay-card .journey-item>span:not(.journey-check){font-size:clamp(11px,1.2vw,20px)}
+.journey-close,.journey-return{border:1px solid #d5b65c;border-radius:9px;background:#98252c;color:#fff4d8;font:800 clamp(12px,1.15vw,19px) system-ui;cursor:pointer;min-height:40px;padding:8px 16px}
+.journey-close{position:absolute;top:10px;right:10px;width:40px;height:40px;font-size:24px;padding:0;z-index:2}
+.journey-video-card{width:min(100%,1100px);height:min(78vh,850px)}
+.journey-video-slot{width:100%;flex:1;min-height:0;background:#f3e7d0;border-radius:9px;overflow:hidden}
+.journey-video-slot iframe{display:block;width:100%;height:100%;min-height:160px;border:0}
+/* Compact icon navigation, with both mission navigation and phase navigation reachable by tap. */
+.board-nav{padding:4px 7px max(4px,env(safe-area-inset-bottom));gap:4px}
+.board-nav-main{display:grid!important;grid-template-columns:repeat(11,minmax(0,1fr));align-items:stretch;gap:4px!important;max-width:100%;width:100%}
+.board-nav-main button{min-width:0!important;min-height:42px!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:3px 4px!important;line-height:1.05;font-size:clamp(9px,.86vw,15px)!important;white-space:nowrap;overflow:hidden}
+.board-nav-main button svg{width:clamp(16px,1.6vw,24px);height:clamp(16px,1.6vw,24px);flex:none;color:#98713a}
+.board-nav-main button[aria-current=page] svg,.board-nav-main button[aria-pressed=true] svg{color:#fff4d8}
+.board-nav-main button[aria-pressed=true]{background:#36583b;color:white}
+.board-nav-main .nav-caption{white-space:nowrap;line-height:1.05;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.board-nav-main [data-board=reflect],.board-nav-main [data-board=present]{display:none!important}
+.board-step-nav{border:0!important;padding:0!important;gap:3px!important;flex-wrap:wrap!important;overflow:visible!important}
+.board-step-nav button{min-height:30px!important;padding:3px 7px!important;font-size:clamp(9px,.86vw,14px)!important}
+body:has(#workFocusModal:not(.hidden)) #boardNav .board-step-nav{display:none!important}
+/* Timer duration controls: minutes and 15-second adjustments; direct numeric input via the clock. */
+#lessonTimer .lesson-timer-adjust{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+#lessonTimer .lesson-timer-adjust button{min-width:0!important;min-height:36px;font-size:clamp(12px,1.2vw,21px);white-space:nowrap;padding:4px}
+#lessonTimer .lesson-timer-modes button{min-width:0;white-space:nowrap;overflow-wrap:normal;word-break:normal;font-size:clamp(10px,.92vw,16px);min-height:38px;padding:3px}
+#lessonTimerEnlarge{position:absolute;top:6px;right:6px;min-width:26px!important;min-height:26px!important;width:26px;height:26px;padding:0;font-size:15px!important;border-radius:6px!important}
+#lessonTimer:not(.timer-large) .lesson-timer-title{padding-right:18px}
+#lessonTimer .lesson-clock svg{max-height:clamp(100px,25vh,230px)}
+#lessonTimer.timer-large .lesson-clock svg{max-height:45vh}
+#lessonExactTime{width:min(92vw,440px);padding:20px;border:2px solid #d5b65c;border-radius:16px;background:#fff9e9;color:#36583b;box-shadow:0 5px 25px #30251f77;box-sizing:border-box}
+#lessonExactTime::backdrop{background:#25391c88}
+#lessonExactTime h2{text-align:center;margin:0 0 16px;font-size:22px}
+.exact-time-fields{display:flex;align-items:center;gap:8px;justify-content:center}
+.exact-time-fields label{font:800 12px system-ui;color:#62482c;display:grid;gap:6px;min-width:0;width:42%;text-align:center}
+.exact-time-fields input{width:100%;box-sizing:border-box;text-align:center;font:800 30px system-ui;border:1px solid #d5b65c;border-radius:8px;background:#fff;color:#36583b;padding:8px}
+.exact-time-fields>span{font-size:28px;font-weight:bold}
+.exact-time-actions{display:flex;gap:8px;margin-top:18px}.exact-time-actions button{flex:1;min-height:42px;border:1px solid #d5b65c;border-radius:8px;background:#fff4d8;color:#62482c;font:800 13px system-ui;cursor:pointer}.exact-time-actions button[value=apply]{background:#36583b;color:#fff}
+@media(min-width:1000px) and (min-aspect-ratio:4/3){
+ #lessonTimer:not(.timer-large) .lesson-timer-adjust{grid-template-columns:repeat(2,minmax(0,1fr))}
+ body.lesson-timer-visible:has(#workFocusModal:not(.hidden),#stepMaterialModal:not(.hidden),#imageModal:not(.hidden),iframe.board-subpage,iframe.garden-frame,iframe[src="reflection-puzzle.html"],iframe[src="mission3-feast-board.html"]) #lessonTimer:not(.timer-large){top:calc(var(--board-top-height,38px) + 6px)!important;max-height:calc(100dvh - var(--board-top-height,38px) - var(--board-nav-height) - 12px)}
+ .timeline-wrap .step-interactive .step-preview img{object-fit:contain!important;width:100%!important;height:100%!important}
+ .board-nav-main button svg{width:21px;height:21px}
+ .decorate-task .step-interactive b,.decorate-task .step-interactive strong{font-size:clamp(10px,1.05vw,19px)!important}
+}
+@media(max-width:999px), (max-aspect-ratio:133/100){
+ :root{--lesson-timer-mobile:112px}
+ .topbar{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"brand progress" "nav music";gap:5px;padding:6px 8px;min-height:0}
+ #miniJourney{padding:3px 5px;gap:3px;min-height:30px!important}
+ #miniJourney .progress-chip{width:19px;height:19px;font-size:10px}
+ #miniJourney .progress-finale{font-size:13px}
+ .topbar .brand{font-size:clamp(13px,3.8vw,22px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ body.board-navigation .topbar{min-height:38px!important;position:sticky;top:0;z-index:2147483400;padding:4px 8px}
+ body.lesson-timer-visible #lessonTimer:not(.timer-large){top:calc(var(--board-top-height,38px) + 2px)!important;left:4px;right:4px;display:grid;grid-template-columns:64px minmax(0,1fr) minmax(0,1fr) 66px;grid-template-rows:36px 36px auto;align-content:center;gap:3px;padding:4px;width:auto;max-height:var(--lesson-timer-mobile);min-height:0;overflow:hidden}
+ #lessonTimer:not(.timer-large) .lesson-timer-title{display:none!important}
+ #lessonTimer:not(.timer-large) .lesson-clock{grid-column:1;grid-row:1/3;width:64px;min-width:0!important;min-height:0!important;align-self:center}
+ #lessonTimer:not(.timer-large) .lesson-clock svg{max-height:64px;width:64px}
+ #lessonTimer:not(.timer-large) #lessonTimerEnlarge{top:1px;left:1px;right:auto;min-width:18px!important;min-height:18px!important;width:18px;height:18px;font-size:11px!important}
+ #lessonTimer:not(.timer-large) .lesson-timer-adjust{grid-column:2/4;grid-row:1;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;width:100%;align-items:center}
+ #lessonTimer:not(.timer-large) .lesson-timer-adjust button{min-width:0!important;min-height:33px!important;height:33px;font-size:clamp(10px,2.9vw,13px)!important;padding:1px;letter-spacing:-.3px}
+ #lessonTimer:not(.timer-large) .lesson-timer-modes{grid-column:2/4;grid-row:2;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);gap:3px}
+ #lessonTimer:not(.timer-large) .lesson-timer-modes button{font-size:clamp(9px,2.7vw,12px)!important;min-height:33px;height:33px;padding:2px;white-space:nowrap;overflow-wrap:normal;word-break:normal}
+ #lessonTimer:not(.timer-large) .lesson-timer-main{grid-column:4;grid-row:1;min-width:0;min-height:33px!important;font-size:10px!important;padding:2px;width:100%;height:33px;white-space:nowrap}
+ #lessonTimer:not(.timer-large) .lesson-timer-reset{grid-column:4;grid-row:2;min-width:0;min-height:33px!important;font-size:9px!important;line-height:1;padding:2px;width:100%;height:33px}
+ #lessonTimer:not(.timer-large) .lesson-timer-cue{grid-column:1/3;grid-row:3;font-size:9px;margin:0;white-space:nowrap}
+ #lessonTimer:not(.timer-large) .lesson-timer-status{grid-column:3/5;grid-row:3;font-size:10px!important;margin:0;line-height:1.05}
+ body.lesson-timer-visible::after{top:var(--board-top-height,38px)!important;height:var(--lesson-timer-mobile)!important;left:0;right:0;width:100%;bottom:auto;border:0;border-bottom:1px solid #d5b65c}
+ body.lesson-timer-visible #screen-task.active,body.lesson-timer-visible #screen-mission1.active{padding-top:var(--lesson-timer-mobile)!important;padding-bottom:12px!important}
+ body.lesson-timer-visible #workFocusModal,body.lesson-timer-visible #stepMaterialModal,body.lesson-timer-visible #imageModal{top:calc(var(--board-top-height,38px) + var(--lesson-timer-mobile))!important;right:0!important}
+ body.lesson-timer-visible #workFocusModal .work-focus-card{height:calc(100dvh - var(--board-top-height,38px) - var(--lesson-timer-mobile) - var(--board-nav-height) - 12px)!important;max-height:none!important}
+ body.lesson-timer-visible #stepMaterialModal .modal-card,body.lesson-timer-visible #imageModal .modal-card{max-height:calc(100dvh - var(--board-top-height,38px) - var(--lesson-timer-mobile) - var(--board-nav-height) - 12px)!important}
+ body.board-navigation.lesson-timer-visible>iframe{top:calc(var(--board-top-height,38px) + var(--lesson-timer-mobile))!important;height:calc(100dvh - var(--board-top-height,38px) - var(--lesson-timer-mobile) - var(--board-nav-height))!important}
+ .board-nav-main{grid-template-columns:repeat(6,minmax(0,1fr));gap:3px!important}
+ .board-nav-main button{min-height:36px!important;font-size:9px!important;padding:2px!important;gap:1px}
+ .board-nav-main button svg{width:17px;height:17px}
+ .board-nav{padding:3px 4px max(3px,env(safe-area-inset-bottom));gap:3px}
+ .board-step-nav button{min-height:26px!important;padding:2px 4px!important;font-size:9px!important}
+ #focusPhaseStrip{gap:3px;margin:0 0 4px}
+ #focusPhaseStrip button{min-height:30px;font-size:9px;padding:2px}
+ .timeline-wrap .step-interactive .num.christmas-num{top:-43px;width:42px;height:42px}
+ body.lesson-timer-visible .timeline-wrap .steps-row,body.lesson-timer-visible .timeline-wrap .timeline{gap:45px 6px;padding-top:47px!important}
+ body.lesson-timer-visible .timeline-wrap .step-interactive{height:204px;min-height:204px!important;padding:4px!important;gap:4px!important}
+ .timeline-wrap .step-interactive b{font-size:clamp(12px,3.8vw,20px)!important;line-height:1.05}
+ .timeline-wrap .step-interactive strong{font-size:clamp(12px,3.5vw,19px)!important}
+ .timeline-wrap .step-interactive .step-preview{min-height:0!important}
+ .timeline-wrap .step-interactive .step-preview img{height:100%!important;max-height:none!important;object-fit:contain!important}
+ .journey-track{gap:3px}
+ .journey-item img{height:clamp(33px,8vw,70px)}
+ .journey-item>span:not(.journey-check){font-size:clamp(7px,1.8vw,11px)!important}
+ .journey-overlay-card .journey-track{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .journey-overlay-card .journey-item img{height:clamp(65px,18vw,135px)}
+ .journey-overlay-card .journey-item>span:not(.journey-check){font-size:clamp(9px,2.8vw,14px)!important}
+ .journey-overlay-card .journey-item{min-height:0}
+ .journey-overlay-card h2,.journey-video-card h2{margin:0 28px}
+ .journey-video-card{height:min(70vh,600px)}
+}
+@media(max-width:350px){#miniJourney .progress-chip{width:17px;height:17px;font-size:9px}#miniJourney{gap:2px}body.lesson-timer-visible #lessonTimer:not(.timer-large){grid-template-columns:54px minmax(0,1fr) minmax(0,1fr) 59px}#lessonTimer:not(.timer-large) .lesson-clock,#lessonTimer:not(.timer-large) .lesson-clock svg{width:54px}#lessonTimer:not(.timer-large) .lesson-timer-modes button{font-size:9px!important}}
+/* Keep the running timer in view when consulting the mission map. */
+@media(min-width:1000px) and (min-aspect-ratio:4/3){body.lesson-timer-visible #journeyOverlay,body.lesson-timer-visible #journeyVideo{right:var(--lesson-timer-rail)}}
+@media(max-width:999px), (max-aspect-ratio:133/100){body.lesson-timer-visible #journeyOverlay,body.lesson-timer-visible #journeyVideo{top:calc(var(--board-top-height,38px) + var(--lesson-timer-mobile))}}
+/* Mobile prioritizes legibility: scroll vertically inside the focused activity, never sideways. */
+@media(max-width:699px){
+ .task-layout .goal-strip,.mission1-layout .goal-row{padding:10px 6px!important;min-height:0!important}
+ .task-layout .goal-strip h2,.mission1-layout .goal-row h2{font-size:clamp(17px,5vw,22px)!important;line-height:1.15;margin:6px 0!important}
+ .task-layout .goal-strip .decorate-title{font-size:clamp(15px,4.7vw,21px)!important;line-height:1.1}
+ .task-layout .goal-strip .goal-flag{width:26px;height:26px;flex:none}
+ .task-layout .need-items,.mission1-layout .need-row,.decorate-task .need-items{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:4px}
+ .task-layout .need-card,.mission1-layout .need-card{min-height:0;padding:4px!important;min-width:0}
+ .task-layout .need-card img,.mission1-layout .need-card img{height:51px!important;object-fit:contain}
+ .task-layout .need-card b,.mission1-layout .need-card b{font-size:11px!important;line-height:1.08;overflow-wrap:normal}
+ .board-navigation #workFocusContent{overflow-y:auto!important;overflow-x:hidden!important;display:block;min-height:0;overscroll-behavior:contain}
+ .board-navigation #workFocusContent .step{height:auto!important;min-height:100%;overflow:visible!important;display:flex!important;flex-direction:column;gap:8px!important;padding:5px!important}
+ #workFocusContent .focus-instruction{width:100%;gap:4px;padding:4px;border-right:0;border-bottom:1px solid #d5b65c}
+ .board-navigation #workFocusContent .step .focus-instruction .step-icons,.board-navigation #workFocusContent .step .focus-instruction .decorate-icons{height:105px!important;max-width:230px}
+ .board-navigation #workFocusContent .step .focus-instruction b{font-size:18px!important;line-height:1.08;margin:0}
+ .board-navigation #workFocusContent .step .focus-instruction strong{font-size:21px!important;line-height:1.1;margin:0}
+ .board-navigation #workFocusContent .step .focus-instruction p,.board-navigation #workFocusContent .step .focus-instruction small{font-size:16px!important;line-height:1.2;margin:3px 0}
+ .board-navigation #workFocusContent .step .focus-materials{width:100%;overflow:visible!important;min-height:0}
+ .board-navigation #workFocusContent .focus-materials .board-four{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .board-navigation #workFocusContent .focus-materials .board-four .step-material-button img{max-height:none!important;height:auto!important;width:100%!important}
+ .board-navigation #workFocusContent .static-reflection .reflection-five{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+.journey-video-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}.journey-video-actions a{text-decoration:none;display:inline-flex;align-items:center;box-sizing:border-box}
