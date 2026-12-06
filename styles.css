@@ -823,3 +823,22 @@ body:has(#workFocusModal:not(.hidden)) #boardNav .board-step-nav{display:none!im
  .board-navigation #workFocusContent .static-reflection .reflection-five{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 }
 .journey-video-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}.journey-video-actions a{text-decoration:none;display:inline-flex;align-items:center;box-sizing:border-box}
+
+/* Functional classroom palette — original artwork and mission logic retained. */
+:root{--section-goal:#DCEAD5;--section-material:#DCE8F4;--section-plan:#F8EDC9;--section-time:#F2DDDB;--section-nav:#E7E5E0}
+.goal-row,.goal-strip,.board-goal-dialog{background:var(--section-goal)!important;border:0!important;color:#24452c!important;box-shadow:none!important;cursor:pointer}
+.goal-row:focus-visible,.goal-strip:focus-visible{outline:3px solid #24452c}
+.need-row,.need-strip{background:var(--section-material)!important;border:0!important;box-shadow:none!important}
+.need-card{border:0!important;box-shadow:none!important;background:#ffffffb8!important}
+.timeline-wrap{background:var(--section-plan)!important;border:0!important;box-shadow:none!important}
+.timeline-wrap .step,.timeline-wrap .step-card{border:0!important;background:#fffdf6!important;box-shadow:none!important}
+.timeline-wrap .step.current-phase{outline:3px solid #54804a;outline-offset:-3px}
+#lessonTimer,body.lesson-timer-visible::after{background:var(--section-time)!important;border-color:transparent!important;box-shadow:none!important}
+.board-nav{background:var(--section-nav)!important;color:#30251f!important;border-top:1px solid #c8c5bd!important;box-shadow:none!important}
+.board-nav button{background:#fff!important;color:#35352f!important;border:1px solid #c8c5bd!important}
+.board-nav button[aria-current=page],.board-nav button[aria-current=step]{background:#36583b!important;color:white!important}
+.board-nav-main>[data-board=goal],.board-nav-main>[data-board=reflect],.board-nav-main>[data-board=present]{display:none!important}
+.board-nav .board-step-nav{display:none!important}
+.board-nav .board-nav-main{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr)) minmax(110px,1.3fr)!important;gap:6px!important}
+.teacher-tools{position:relative;min-width:0;align-self:stretch}.teacher-tools summary{display:flex;align-items:center;justify-content:center;min-height:44px;height:100%;padding:5px;background:#fff;border:1px solid #c8c5bd;border-radius:10px;font:700 12px system-ui;cursor:pointer;text-align:center;list-style:none}.teacher-tools summary::-webkit-details-marker{display:none}.teacher-tools-panel{position:absolute;bottom:calc(100% + 8px);right:0;width:220px;max-width:85vw;background:#f7f6f2;border:1px solid #c8c5bd;border-radius:12px;padding:8px;display:grid;gap:5px;box-shadow:0 4px 16px #0002}.teacher-tools:not([open]) .teacher-tools-panel{display:none}.teacher-tools-panel button{width:100%;min-height:44px!important}.teacher-tools-panel button[hidden]{display:none!important}
+@media(max-width:699px){.board-nav .board-nav-main{grid-template-columns:repeat(3,minmax(0,1fr))!important}.teacher-tools{grid-column:1/-1}.teacher-tools summary{min-height:32px}.teacher-tools-panel{right:0}}
