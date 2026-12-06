@@ -173,7 +173,21 @@
     const grid = $(target);
     grid.innerHTML = "";
     const words = [...(SITE_DATA.vocabulary[cat] || [])];
-    if(cat==="grinch"){for(const word of ["cave","mountain","mountains","heart","night","light","green","small","love","stockings","snow","wreaths","mistletoe","presents","tree","cookies","gingerbread","pudding","roast beast","milk","hot chocolate","feast","children","sing","bells","ring","songs","like","idea","plan","happy"]){const b=document.createElement("button");b.className="word-card v5-word";b.textContent=word;b.onclick=()=>{if(window.speechSynthesis){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(word);u.lang="en-GB";speechSynthesis.speak(u);}};grid.append(b);}return;}
+    if(cat==="grinch"){
+      grid.dataset.wordCategory=cat;
+      const entries=["cave","mountain","night","lights","heart","Christmas songs","live","eat","drink"];
+      let index=0, single=true;
+      const controls=document.createElement("div");controls.className="grinch-word-controls";
+      const make=(label,fn)=>{const b=document.createElement("button");b.type="button";b.textContent=label;b.onclick=fn;return b;};
+      const speak=word=>{if(window.speechSynthesis&&window.SpeechSynthesisUtterance){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(word);u.lang="en-GB";u.rate=.85;speechSynthesis.speak(u);}};
+      const display=document.createElement("div");display.className="grinch-word-display";
+      const learn=make("LEARN ONE BY ONE",()=>{single=true;draw();});const review=make("REVIEW ALL TOGETHER",()=>{single=false;draw();});
+      const prev=make("←",()=>{index=(index+entries.length-1)%entries.length;draw();});const next=make("→",()=>{index=(index+1)%entries.length;draw();});const count=document.createElement("span");
+      controls.append(learn,review,prev,count,next);grid.append(controls,display);
+      function draw(){display.replaceChildren();display.classList.toggle("single",single);learn.setAttribute("aria-pressed",String(single));review.setAttribute("aria-pressed",String(!single));prev.hidden=next.hidden=count.hidden=!single;count.textContent=`${index+1} / ${entries.length}`;
+        (single?[entries[index]]:entries).forEach(word=>{const b=make("",()=>speak(word));b.className="word-card";b.setAttribute("aria-label",`Listen to ${word}`);const img=document.createElement("img");img.src=`v5-assets/words/${word.toLowerCase().replaceAll(" ","-")}.webp`;img.alt=word;b.append(img);display.append(b);});}
+      draw();return;
+    }
 
     if (cat === "decorations") {
       const existing = words.findIndex(([, word]) => word.toLowerCase().replace(/\s/g, "") === "fireplace");
@@ -674,7 +688,7 @@
   const toolsPanel=teacherMenu.querySelector('div');
   const mainNav=boardNav.querySelector('.board-nav-main');
   for(const key of ['chime','music','fullscreen','review']){const button=mainNav.querySelector(`[data-board="${key}"]`);if(key==='review')button.querySelector('.nav-caption').textContent='CHRISTMAS WORDS';toolsPanel.append(button);}
-  for(const [label,id] of [['TIMER SETTINGS','lessonTimerClock'],['TEACHER SETTINGS','teacherResetBtn']]){const button=document.createElement('button');button.type='button';button.textContent=label;button.addEventListener('click',()=>{teacherMenu.open=false;const target=document.getElementById(id);if(id==='lessonTimerClock'&&document.getElementById('lessonTimer')?.hidden){alert('Open WORK PLAN to set the timer.');return;}target?.click();});toolsPanel.append(button);}
+  for(const [label,id] of [['TIMER SETTINGS','lessonTimerClock'],['TEACHER SETTINGS','teacherResetBtn']]){const button=document.createElement('button');button.type='button';button.textContent=label;button.addEventListener('click',()=>{teacherMenu.open=false;const target=document.getElementById(id);if(id==='lessonTimerClock'){timerCollapsed=false;syncLessonTimer();}target?.click();});toolsPanel.append(button);}
   mainNav.append(teacherMenu);
   toolsPanel.addEventListener('click',()=>{teacherMenu.open=false;});
   document.addEventListener('click',e=>{if(!teacherMenu.contains(e.target))teacherMenu.open=false;});
@@ -712,7 +726,7 @@
   function timedReflectionActive(){return !!lessonTimerState&&lessonTimerState.reflection&&["running","paused"].includes(lessonTimerState.mode);}
   function timerContext(){
     const screen=$('.screen.active')?.id;
-    if(!['screen-task','screen-mission1'].includes(screen))return null;
+    if(!screen)return null;
     return {key:String(currentMission)};
   }
   function primeTimerChime(){
@@ -724,7 +738,7 @@
   function renderLessonTimer(){if(!lessonTimerState)return;const t=lessonTimerState;const remaining=timerRemaining();const secs=Math.ceil(remaining/1000);$("#lessonTimerDigits").textContent=`${String(Math.floor(secs/60)).padStart(2,"0")}:${String(secs%60).padStart(2,"0")}`;$("#lessonTimerRing").setAttribute("stroke-dasharray",`${Math.max(0,Math.min(100,remaining/t.total*100))} 100`);$("#lessonTimerRing").style.visibility=remaining>0?"visible":"hidden";timerPanel.dataset.mode=t.mode;const locked=['running','paused'].includes(t.mode);for(const [id,selected] of [['#lessonModeWork',!t.reflection],['#lessonModeReflection',t.reflection]]){const b=$(id);b.disabled=locked;b.setAttribute('aria-pressed',String(selected));}$("#lessonTimerStart").textContent=t.mode==="running"?"Ⅱ PAUSE":t.mode==="paused"?"▶ RESUME":t.mode==="done"?"↻ START":"▶ START";$("#lessonTimerReset").hidden=t.mode==="idle";const base=["idle","done"].includes(t.mode)?t.total:remaining;for(const id of ["#lessonTimerMinus","#lessonTimerMinusSec"])$(id).disabled=base<=1000;for(const id of ["#lessonTimerPlus","#lessonTimerPlusSec"])$(id).disabled=base>=3600000;$("#lessonTimerCue").textContent=t.reflection?"♫ MUSIC ENDS":"🔔 CHIME AT END";}
   function clearTimerInterval(){if(lessonTimerInterval!==null){clearInterval(lessonTimerInterval);lessonTimerInterval=null;}}
   function cancelLessonTimer(){if(!lessonTimerState)return;const wasReflection=timedReflectionActive();clearTimerInterval();lessonTimerState=null;lessonTimerContext=null;if(wasReflection)stopGardenMusic();timerPanel.hidden=true;timerPanel.classList.remove("timer-large");document.body.classList.remove("lesson-timer-visible");$("#lessonTimerEnlarge").setAttribute("aria-expanded","false");$("#lessonTimerStatus").textContent="";}
-  let timerCollapsed=true;
+  let timerCollapsed=false;
   document.addEventListener("click",e=>{if(e.target.closest("#toggleClassTimer")){timerCollapsed=!timerCollapsed;syncLessonTimer();}});
   function syncLessonTimer(){const context=timerContext();if(!context){timerPanel.hidden=true;timerPanel.classList.remove("timer-large");document.body.classList.remove("lesson-timer-visible");return;}if(!lessonTimerState||lessonTimerState.key!==context.key){cancelLessonTimer();const ms=lessonTimerPreferences.get(context.key)||180000;lessonTimerState={...context,reflection:false,total:ms,remaining:ms,deadline:0,mode:"idle"};}lessonTimerContext=context;timerPanel.hidden=timerCollapsed;document.body.classList.toggle("lesson-timer-visible",!timerCollapsed);renderLessonTimer();}
   function lessonTimerTick(){if(!lessonTimerState||lessonTimerState.mode!=="running")return;if(timerRemaining()<=0){const t=lessonTimerState;t.remaining=0;t.mode="done";clearTimerInterval();if(t.reflection)stopGardenMusic();else playTimerChime();$("#lessonTimerStatus").textContent="TIME IS UP!";}renderLessonTimer();}
@@ -739,7 +753,7 @@
   $("#lessonTimerEnlarge").onclick=()=>{const large=timerPanel.classList.toggle("timer-large");$("#lessonTimerEnlarge").setAttribute("aria-expanded",String(large));};
   const exactTime=document.createElement("dialog");exactTime.id="lessonExactTime";exactTime.innerHTML='<form method="dialog"><h2>SET YOUR TIME</h2><div class="exact-time-fields"><label>MINUTES<input id="exactMinutes" type="number" min="0" max="60" step="1" inputmode="numeric" required></label><span>:</span><label>SECONDS<input id="exactSeconds" type="number" min="0" max="59" step="1" inputmode="numeric" required></label></div><div class="exact-time-actions"><button value="cancel" formnovalidate>CANCEL</button><button value="apply">SET TIME</button></div></form>';document.body.append(exactTime);
   $("#lessonTimerClock").onclick=()=>{if(!lessonTimerState)return;const s=Math.ceil((["idle","done"].includes(lessonTimerState.mode)?lessonTimerState.total:timerRemaining())/1000);$("#exactMinutes").value=Math.floor(s/60);$("#exactSeconds").value=s%60;exactTime.returnValue="";exactTime.showModal();};
-  exactTime.addEventListener("close",()=>{if(exactTime.returnValue==="apply")setLessonTime((Number($("#exactMinutes").value)*60+Number($("#exactSeconds").value))*1000);});
+  exactTime.querySelector("form").addEventListener("submit",e=>{e.preventDefault();if(e.submitter?.value==="apply")setLessonTime((Number($("#exactMinutes").value)*60+Number($("#exactSeconds").value))*1000);exactTime.close();});
   document.addEventListener("visibilitychange",lessonTimerTick);
   // Re-evaluate the view after explicit phase navigation, not when just zooming an image.
   window.addEventListener("pagehide",()=>{clearTimerInterval();if(timedReflectionActive())stopGardenMusic();});
