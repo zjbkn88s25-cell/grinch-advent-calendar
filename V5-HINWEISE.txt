@@ -1,0 +1,4 @@
+V5 – Update für bestehendes GitHub-Repository
+Alle Dateien aus diesem ZIP in den bestehenden Repository-Ordner kopieren. Vorhandene Dateien und Assets nicht löschen. Die V4 enthielt weder site-data.js noch mission1-materials.js noch die bisherigen Medien; diese müssen im Repository bleiben.
+Neue Anwendungen: v5-board.html?mode=song und v5-board.html. QR-Ziel: https://zjbkn88s25-cell.github.io/grinch-advent-calendar/grinch-song.html (angenommene Standardadresse, nach Veröffentlichung prüfen).
+Die mitgelieferte M4A ist die hochgeladene Audiodatei; Inhalt nicht akustisch verifiziert. GRINCH WORDS ist zunächst eine Text-/Vorleseliste ohne Einzelbilder. Die Santa-Zuordnungen wurden aus den Originalkarten abgeleitet, bitte fachlich prüfen. Kein Test am echten Smartboard.

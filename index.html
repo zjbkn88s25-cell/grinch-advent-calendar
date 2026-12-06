@@ -5,14 +5,14 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>Whoville Christmas Mission</title>
-<link href="styles.css?v=20261206palette1" rel="stylesheet"/>
+<link href="styles.css?v=5" rel="stylesheet"/>
 </head>
 <body>
 <header class="topbar">
 <div class="brand">❦ THE GRINCH ❦</div>
 <nav>
 <button data-nav="home">HOME</button>
-<button data-nav="words">CHRISTMAS WORDS</button>
+<button data-nav="words">WORDS</button><a class="v5-nav" href="v5-board.html?mode=song">SONG PUZZLE</a><a class="v5-nav" href="v5-board.html">SANTA OR THE GRINCH?</a>
 </nav>
 <button class="music-btn" id="musicToggle">♫ MUSIC OFF</button><button type="button" id="miniJourney" class="mini-journey" aria-label="Our Christmas Journey – show mission progress" title="Our Christmas Journey"></button>
 </header>
@@ -57,7 +57,7 @@
 <div class="eyebrow" id="storyMissionLabel">MISSION</div>
 <div id="storyLook"><h2>LOOK AND THINK!</h2><div class="prompt-box"><h3>What can you see?</h3><h3>What do you think?</h3></div></div>
 <div id="storyListen" class="hidden"><h2>👂 LISTEN AND FIND OUT!</h2><div class="prompt-box"><h3 id="listeningQuestion"></h3></div><button class="primary audio-button" id="playStory">▶ PLAY AUDIO</button><div class="story-talk"><p>💬 Talk together.</p><button class="primary talk-signal" id="storyTalkSignal" type="button">🔔 TALK TOGETHER</button><small id="storySignalStatus" role="status"></small></div></div>
-<div class="mission-page-nav"><button class="primary mission-back" type="button" data-mission-back>← BACK</button><button class="primary" id="storyNext">NEXT →</button></div>
+<div id="v5SongPanel" hidden><h3>THE GRINCH SONG</h3><audio controls preload="none" src="v5-assets/grinch-song.m4a"></audio><a href="grinch-song.html"><img width="100" src="v5-assets/song-qr.png" alt="Scan and listen"></a><a href="v5-board.html?mode=song">SONG PUZZLE</a></div><div class="mission-page-nav"><button class="primary mission-back" type="button" data-mission-back>← BACK</button><button class="primary" id="storyNext">NEXT →</button></div>
 </div>
 </div>
 </section>
@@ -168,7 +168,7 @@
 </section>
 <section class="screen info-screen" id="screen-words">
 <div class="words-shell">
-<div class="words-header"><div><div class="eyebrow">CHRISTMAS WORDS</div><h2>Look at the picture cards.</h2></div><div class="word-tabs"><button class="word-tab active" data-cat="decorations">DECORATIONS</button><button class="word-tab" data-cat="food">FOOD</button><button class="word-tab" data-cat="santa">SANTA</button></div></div>
+<div class="words-header"><div><div class="eyebrow">CHRISTMAS WORDS</div><h2>Look at the picture cards.</h2></div><div class="word-tabs"><button class="word-tab active" data-cat="decorations">DECORATIONS</button><button class="word-tab" data-cat="food">FOOD</button><button class="word-tab" data-cat="santa">SANTA</button><button class="word-tab" data-cat="grinch">GRINCH WORDS</button></div></div>
 <div class="word-grid" id="wordGrid"></div>
 </div>
 </section>
@@ -189,7 +189,7 @@
 <audio id="storyAudio" preload="auto"></audio>
 <audio id="grinchAudio" preload="auto" src="grinch-says.m4a"></audio>
 <dialog id="missionWordZoom" aria-label="Picture card"><button type="button" id="missionWordZoomClose">× CLOSE</button><div class="word-picture"><img alt="Picture card"><span class="word-cover" aria-hidden="true"></span></div></dialog><script defer="" src="site-data.js?v=20261206palette1"></script>
-<script defer="" src="script.js?v=20261206palette1"></script>
+<script defer="" src="script.js?v=5"></script>
 <div aria-labelledby="teacherResetTitle" aria-modal="true" class="modal hidden" id="teacherResetModal" role="dialog">
 <div class="modal-card teacher-reset-card">
 <h3 id="teacherResetTitle">TEACHER MENU</h3>

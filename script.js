@@ -89,6 +89,7 @@
   }
 
   function show(name) {
+    const songPanel=$("#v5SongPanel"); if(songPanel){songPanel.hidden=!(name==="story"&&currentMission===4&&storyPhase==="listen");if(songPanel.hidden)songPanel.querySelector("audio").pause();}
     screens.forEach(s => s.classList.toggle("active", s.id === `screen-${name}`));
     $("#floatingHome")?.classList.toggle("hidden", name === "home");
 
@@ -172,6 +173,7 @@
     const grid = $(target);
     grid.innerHTML = "";
     const words = [...(SITE_DATA.vocabulary[cat] || [])];
+    if(cat==="grinch"){for(const word of ["cave","mountain","mountains","heart","night","light","green","small","love","stockings","snow","wreaths","mistletoe","presents","tree","cookies","gingerbread","pudding","roast beast","milk","hot chocolate","feast","children","sing","bells","ring","songs","like","idea","plan","happy"]){const b=document.createElement("button");b.className="word-card v5-word";b.textContent=word;b.onclick=()=>{if(window.speechSynthesis){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(word);u.lang="en-GB";speechSynthesis.speak(u);}};grid.append(b);}return;}
 
     if (cat === "decorations") {
       const existing = words.findIndex(([, word]) => word.toLowerCase().replace(/\s/g, "") === "fireplace");
@@ -288,6 +290,7 @@
     ];
     plan.push(["TEAM WORK","REFLECTION",currentMission===3?"Use your reflection puzzle. Reflect on your teamwork and choose a team goal. Reflect on your reading.":"Reflect on your teamwork. ICH – DU – WIR.","ui-teamwork.png","ui-reflect.png","entry"],["CLASS WORK",currentMission===3?"PRESENT & CHECK":"PRESENT",currentMission===3?"Read your clues aloud. Cross out the wrong pictures. Check together and get the next code.":"Present your results. Share your team reflection.","ui-class-work.png","ui-read.png","present"]);
     $("#stepsRow").innerHTML=plan.map(([social,action,text,picture,icon,mode],i)=>`<div class="step-card step"><span class="num">${i+1}</span><div class="step-icons"><img src="${picture}" alt=""><img src="${icon}" alt=""></div><b>${social}</b><strong>${action}</strong><p>${text}</p>${mode==="feast"?'<button type="button" class="garden-link primary feast-link">MARK THE PICTURES</button>':mode==="entry"?'<button type="button" class="garden-link primary" data-garden="entry">TOGETHER WE GROW!</button><button type="button" class="garden-link primary puzzle-link" data-puzzle="open">OUR TEAM REFLECTION PUZZLE</button>':mode==="present"?(currentMission===3?'<button type="button" class="garden-link primary" data-garden="present">PRESENT &amp; CHECK</button>':'<button type="button" class="garden-link primary" data-garden="present">WHOVILLE PRESENTS</button>')+'<button type="button" class="garden-link primary garden-results" data-garden="results">OUR GROWING JOURNEY</button>':''}</div>`).join("");
+    if([4,5].includes(currentMission)){const a=document.createElement("a");a.className="garden-link primary v5-board-link";a.href=currentMission===4?"v5-board.html?mode=song":"v5-board.html";a.textContent=currentMission===4?"SONG PUZZLE":"SANTA OR THE GRINCH?";$("#stepsRow").lastElementChild.append(a);}
     if(currentMission>=4)$("#stepsRow").querySelectorAll(".puzzle-link").forEach(b=>b.remove());
     decorateWorkPlan();
     setupPhaseControls();
