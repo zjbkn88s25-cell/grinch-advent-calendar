@@ -753,6 +753,10 @@
   journeyOverlay.querySelectorAll(".journey-close,.journey-return").forEach(b=>b.onclick=closeJourneyOverlay);
   videoOverlay.querySelectorAll(".journey-close,.journey-return").forEach(b=>b.onclick=closeJourneyVideo);
   $("#miniJourney").onclick=openJourneyOverlay;
+  const homeJourneyToggle=$("#homeJourneyToggle"), homeJourneyTrack=$("#homeJourneyTrack");
+  homeJourneyToggle.onclick=()=>{const open=homeJourneyTrack.hidden;homeJourneyTrack.hidden=!open;homeJourneyToggle.setAttribute("aria-expanded",String(open));homeJourneyToggle.querySelector("span").textContent=open?"▾":"▴";};
+  $("#homeJourneyExpand").onclick=openJourneyOverlay;
+  const sceneImage=new Image();sceneImage.onload=()=>{if(sceneImage.naturalHeight)document.documentElement.style.setProperty("--whoville-ratio",String(sceneImage.naturalWidth/sceneImage.naturalHeight));};sceneImage.src="whoville-background-v2.png";
   document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(!videoOverlay.hidden){e.preventDefault();e.stopImmediatePropagation();closeJourneyVideo();}else if(!journeyOverlay.hidden){e.preventDefault();e.stopImmediatePropagation();closeJourneyOverlay();}},true);
   function openCompletedTask(n){if(!unlocked().has(n)||!completedMissions().has(n))return;closeJourneyOverlay();clearBoardOverlays();if(currentMission!==n)openMission(n);goOverview();if(n===3){openBoardPresentation();return;}const cards=[...$(".screen.active .timeline-wrap").querySelectorAll(".step")];const i=n===1?2:n===2?3:2;if(cards[i]){focusSteps=cards;focusReturn=cards[i];selectPhase(i,false);showFocus(i);} }
   function renderJourney(){const available=unlocked(),done=new Set([...completedMissions()].filter(n=>available.has(n)));const current=[1,2,3,4,5,6].find(n=>available.has(n)&&!done.has(n));const motifs=["mission1-role-cards.png","mission2-journey-solution.webp","mission3-feast.png",SITE_DATA.missions[4].journeyImage,SITE_DATA.missions[5].journeyImage,SITE_DATA.missions[6].journeyImage];const titles=["Team roles","Decorate Whoville","Christmas Feast","Christmas Singing","Santa","Finale"];
