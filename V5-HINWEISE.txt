@@ -4,3 +4,5 @@ Neue Anwendungen: v5-board.html?mode=song und v5-board.html. QR-Ziel: https://zj
 Die mitgelieferte M4A ist die hochgeladene Audiodatei; Inhalt nicht akustisch verifiziert. GRINCH WORDS ist zunächst eine Text-/Vorleseliste ohne Einzelbilder. Die Santa-Zuordnungen wurden aus den Originalkarten abgeleitet, bitte fachlich prüfen. Kein Test am echten Smartboard.
 
 V5.2: GRINCH WORDS enthält die neun gelieferten Originalkarten mit Einzel- und Gesamtansicht. Die übrigen Textwörter wurden bis zur Lieferung passender Karten aus dieser Ansicht entfernt. V5.1-Korrekturen bleiben enthalten.
+
+V5.3: Missionstitel, gemeinsames Lernziel Mission 4/5, zehn Grinch-Wortkarten (inkl. snow), Wortschatz vor Lied, Originalposter und Kartenblätter im Arbeitsplan, freigeschaltete Missionstitel in der Themenleine. Bestehende Phasen unverändert. JavaScript-Syntax geprüft; vollständiger Browsertest, QR-Ziel nach Deployment, Timer und Smartboard nicht verifiziert. Original-Repository-Dateien unbedingt behalten.
