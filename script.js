@@ -15,6 +15,10 @@
   const listeningQuestions = {1:"Does the Grinch like Christmas?",2:"What are the Whos hanging up?",3:"What do the Whos eat at Christmas?",4:"What do the Whos do together?",5:"What does the Grinch make?",6:"Who is the Grinch’s reindeer?"};
   const categoryTitles = {decorations:"Christmas Decorations",food:"Christmas Food and Drinks",santa:"Santa Claus"};
   let musicOn = false;
+  const completedSteps = new Map();
+  function stepSet(){if(!completedSteps.has(currentMission))completedSteps.set(currentMission,new Set());return completedSteps.get(currentMission);}
+  function refreshStepMarks(){const cards=[...document.querySelectorAll(".screen.active .timeline-wrap .step")];cards.forEach((c,i)=>c.classList.toggle("step-done",stepSet().has(i)));const panel=$("#taskNextPanel");if(panel)panel.classList.toggle("hidden",![2,3].includes(currentMission)||!cards.length||!cards.every((_,i)=>stepSet().has(i)));}
+  function toggleStep(i){const set=stepSet();set.has(i)?set.delete(i):set.add(i);refreshStepMarks();}
   let phaseIndex = 0;
   const phaseChime = $("#phaseChimeAudio");
   const gardenMusic = $("#gardenMusicAudio");
@@ -95,7 +99,7 @@
     window.scrollTo(0,0);
     document.querySelector(".screen.active")?.scrollTo(0,0);
     if (name === "home") {
-      if (musicOn) music.play().catch(() => {});
+      if (musicOn) music.play().catch(() => {$("#musicToggle").textContent="♫ RETRY MUSIC";});
     } else {
       music.pause();
     }
@@ -215,7 +219,7 @@
   function showTask() {
     const m = SITE_DATA.missions[currentMission];
     $("#screen-task").classList.toggle("decorate-task", currentMission === 2);
-    $("#taskNextPanel").classList.toggle("hidden", currentMission !== 2 && currentMission !== 3);
+    $("#taskNextPanel").classList.toggle("hidden", true);
     $("#taskNextPanel .next-word").textContent=currentMission===3?"BELL":"GINGERBREAD";
     $("#screen-task .goal-strip .mini-label").textContent=currentMission===3?"WHAT’S YOUR MISSION?":"YOUR GOAL";
     $("#screen-task .goal-strip > div > .decorate-title")?.remove();
@@ -324,10 +328,10 @@
 
   // Home music
   $("#musicToggle")?.addEventListener("click", () => {
-    musicOn = !musicOn;
+    musicOn = music.paused;
     $("#musicToggle").textContent = musicOn ? "♫ MUSIC ON" : "♫ MUSIC OFF";
     if (musicOn && $("#screen-home").classList.contains("active")) {
-      music.play().catch(() => {});
+      music.play().catch(() => {musicOn=false;$("#musicToggle").textContent="♫ RETRY MUSIC";});
     } else {
       music.pause();
     }
@@ -490,6 +494,8 @@
     if (!card) return;
 
     focusIndex = index;
+    focusSteps.forEach((c,i)=>c.classList.toggle("current-phase",i===index));
+    refreshStepMarks();
     if(card.closest("#screen-task"))selectPhase(index,false);
     if(currentMission===3 && index===4 && card.closest("#screen-task")){focusModal.classList.add("hidden");openBoardPresentation();return;}
     const copy = card.cloneNode(true);
@@ -516,7 +522,11 @@
     const regularGroup=right.querySelector(".step-material-icons:not(.board-four)");
     if(regularGroup&&!regularGroup.classList.contains("reflection-five")){const buttons=[...regularGroup.querySelectorAll(".step-material-button")];if(currentMission===3&&index===0&&buttons.length===7){const tabs=document.createElement("div");tabs.className="clue-tabs";const panels=[];for(const [label,start,end] of [["ROLES & TRACKERS",0,3],["CARD PACKS",3,7]]){const g=document.createElement("div");g.className="step-material-icons board-four";g.style.setProperty("--material-columns",end-start);g.dataset.galleryKey=`3:plan:${start}`;buttons.slice(start,end).forEach(b=>g.append(b));const b=document.createElement("button");b.type="button";b.textContent=label;b.onclick=()=>{panels.forEach((v,j)=>{v.hidden=v!==g;tabs.children[j].setAttribute("aria-pressed",String(v===g));});};panels.push(g);tabs.append(b);regularGroup.parentElement.append(g);refreshMiniGallery(g);}regularGroup.parentElement.prepend(tabs);regularGroup.remove();tabs.firstChild.click();}else if(buttons.length>1){regularGroup.classList.add("board-four");regularGroup.style.setProperty("--material-columns",Math.min(4,buttons.length));const nav=regularGroup.querySelector(".mini-gallery-nav");if(nav){if(buttons.length<=4)nav.hidden=true;else{const pages=document.createElement("div");pages.className="clue-pages";for(let start=0;start<buttons.length;start+=4){const b=document.createElement("button");b.type="button";b.textContent=`${start+1}–${Math.min(start+4,buttons.length)}`;b.onclick=()=>rememberMaterial(regularGroup.dataset.galleryKey,start);pages.append(b);}nav.replaceChildren(pages);}}refreshMiniGallery(regularGroup);}}
     $("#workFocusCount").textContent = `STEP ${index+1} OF ${focusSteps.length}`;
-    let strip=$('#focusPhaseStrip');if(!strip){strip=document.createElement('nav');strip.id='focusPhaseStrip';strip.setAttribute('aria-label','Work steps');$('#workFocusCount').after(strip);}strip.replaceChildren();focusSteps.forEach((step,i)=>{const b=document.createElement('button');b.type='button';b.textContent=`${i+1} · ${step.querySelector('strong')?.textContent||'STEP'}`;b.setAttribute('aria-current',i===index?'step':'false');b.onclick=()=>showFocus(i);strip.append(b);});
+    let goalCopy=$("#focusGoal");if(!goalCopy){goalCopy=document.createElement("div");goalCopy.id="focusGoal";$("#workFocusCount").before(goalCopy);}goalCopy.textContent="YOUR GOAL · "+(card.closest(".screen").querySelector(".goal-row h2,.goal-strip h2")?.textContent||"");
+    let strip=$('#focusPhaseStrip');if(!strip){strip=document.createElement('nav');strip.id='focusPhaseStrip';strip.setAttribute('aria-label','Work steps');$('#workFocusCount').after(strip);}strip.replaceChildren();focusSteps.forEach((step,i)=>{const b=document.createElement('button');b.type='button';const dot=document.createElement('span');dot.className='track-dot';dot.textContent=stepSet().has(i)?'✓':i+1;const label=document.createElement('span');label.textContent=step.querySelector('strong')?.textContent||'STEP';b.append(dot,label);b.setAttribute('aria-current',i===index?'step':'false');b.onclick=()=>showFocus(i);strip.append(b);});
+    let mark=$("#focusMark");if(!mark){mark=document.createElement("button");mark.id="focusMark";mark.type="button";mark.className="primary";$("#workFocusNext").before(mark);}mark.textContent=stepSet().has(index)?"✓ DONE · UNDO":"✓ MARK DONE";mark.onclick=()=>{toggleStep(index);showFocus(index);};
+    if(index===0){const all=card.closest(".screen").querySelector(".all-materials");if(all){const details=all.cloneNode(true);details.removeAttribute("open");details.querySelectorAll("[id]").forEach(e=>e.removeAttribute("id"));details.querySelectorAll("button").forEach(b=>b.onclick=()=>{const src=b.dataset.material||b.dataset.image;if(src){$("#modalImage").src=src;$("#imageModal").classList.remove("hidden");}});right.append(details);}}
+
     $("#workFocusPrev").disabled = index === 0;
     $("#workFocusNext").disabled = index === focusSteps.length-1;
     focusModal.classList.remove("hidden");
@@ -579,7 +589,7 @@
       const card = num.closest(".step");
       addStepMaterials(card,n);
       if(card.closest("#screen-task") && currentMission>=3 && !card.querySelector("strong")?.textContent.startsWith("PRESENT")){const action=card.querySelector("strong")?.textContent;const btn=document.createElement("button");btn.type="button";btn.className="phase-card-control";btn.dataset.phaseStep=String(n-1);btn.dataset.phaseAction=action==="REFLECTION"?"music":"signal";btn.textContent=action==="REFLECTION"?"♫ START REFLECTION MUSIC":"🔔 START STEP";card.insertBefore(btn,card.querySelector(".step-material-footer"));}
-      card.classList.add("step-interactive");card.tabIndex=0;
+      card.classList.add("step-interactive");card.tabIndex=0; const mark=document.createElement("button");mark.type="button";mark.className="overview-mark";mark.textContent="✓";mark.setAttribute("aria-label","Toggle completed step "+n);mark.onclick=e=>{e.stopPropagation();toggleStep(n-1);};card.append(mark);
       const heading=card.querySelector("strong");if(heading){card.dataset.fullHeading=heading.textContent;heading.textContent=({"READ & THINK":"READ","SHARE & WORK TOGETHER":"SHARE","REFLECT":"REFLECTION"})[heading.textContent]||heading.textContent;}
       if(card.closest("#screen-task")&&currentMission===3){const p=card.querySelector("p");if(p)p.textContent=["Choose your roles. Share the four card packs. In a team of five, two children read one pack together.","Read your two clues. Think about the pictures.","Share your clues. Listen to each other. Cross out the wrong pictures. Finished? Try Speedy Sleigh!","Use your reflection puzzle. Choose your team goal. Reflect on your reading.","Read your clues aloud. Cross out the wrong pictures. Check together."][n-1]||p.textContent;}
       const socialLabel=card.querySelector("b");if(socialLabel&&socialLabel.textContent.trim()==="GROUP WORK")socialLabel.textContent="TEAM WORK";
@@ -598,10 +608,13 @@
       card.addEventListener("click", e => { if (!e.target.closest("button,a") || e.target.closest(".step-expand-mark")) open(); });
       card.addEventListener("keydown", e => { if (e.target === card && (e.key === "Enter" || e.key === " ")) {e.preventDefault();open();} });
     });
+    refreshStepMarks();
   }
   $("#workFocusClose").addEventListener("click",closeFocus);
   $("#workFocusPrev").addEventListener("click",()=>{showFocus(focusIndex-1);if(currentMission>=3&&focusReturn?.closest("#screen-task"))selectPhase(focusIndex,false);});
   $("#workFocusNext").addEventListener("click",()=>{const next=focusIndex+1;showFocus(next);if(currentMission>=3&&focusReturn?.closest("#screen-task"))selectPhase(next,false);});
+  let swipeStart=null;focusModal.addEventListener("touchstart",e=>{if(e.touches.length===1&&!e.target.closest("button,.focus-materials"))swipeStart=[e.touches[0].clientX,e.touches[0].clientY];},{passive:true});focusModal.addEventListener("touchend",e=>{if(!swipeStart)return;const t=e.changedTouches[0],dx=t.clientX-swipeStart[0],dy=t.clientY-swipeStart[1];swipeStart=null;if(Math.abs(dx)>65&&Math.abs(dx)>Math.abs(dy)*1.5)showFocus(focusIndex+(dx<0?1:-1));},{passive:true});
+  document.addEventListener("keydown",e=>{if(!focusModal.classList.contains("hidden")&&materialModal.classList.contains("hidden")&&$("#imageModal").classList.contains("hidden")&&!e.target.closest("input,textarea")&&["ArrowLeft","ArrowRight"].includes(e.key)){e.preventDefault();showFocus(focusIndex+(e.key==="ArrowRight"?1:-1));}});
   focusModal.addEventListener("click", e=>{if(e.target===focusModal) closeFocus();});
   // Independent material viewer: stays above the work-step dialog.
   const materialModal=document.createElement("div");
@@ -654,7 +667,7 @@
 
   document.body.append(boardNav);
   const teacherMenu=document.createElement('details');teacherMenu.className='teacher-tools';
-  teacherMenu.innerHTML='<summary>⚙ TEACHER TOOLS</summary><div class="teacher-tools-panel"></div>';
+  teacherMenu.innerHTML='<summary>⚙ TEACHER TOOLS</summary><div class="teacher-tools-panel"><button type="button" id="toggleClassTimer">SHOW / HIDE TIMER</button></div>';
   const toolsPanel=teacherMenu.querySelector('div');
   const mainNav=boardNav.querySelector('.board-nav-main');
   for(const key of ['chime','music','fullscreen','review']){const button=mainNav.querySelector(`[data-board="${key}"]`);if(key==='review')button.querySelector('.nav-caption').textContent='CHRISTMAS WORDS';toolsPanel.append(button);}
@@ -708,7 +721,9 @@
   function renderLessonTimer(){if(!lessonTimerState)return;const t=lessonTimerState;const remaining=timerRemaining();const secs=Math.ceil(remaining/1000);$("#lessonTimerDigits").textContent=`${String(Math.floor(secs/60)).padStart(2,"0")}:${String(secs%60).padStart(2,"0")}`;$("#lessonTimerRing").setAttribute("stroke-dasharray",`${Math.max(0,Math.min(100,remaining/t.total*100))} 100`);$("#lessonTimerRing").style.visibility=remaining>0?"visible":"hidden";timerPanel.dataset.mode=t.mode;const locked=['running','paused'].includes(t.mode);for(const [id,selected] of [['#lessonModeWork',!t.reflection],['#lessonModeReflection',t.reflection]]){const b=$(id);b.disabled=locked;b.setAttribute('aria-pressed',String(selected));}$("#lessonTimerStart").textContent=t.mode==="running"?"Ⅱ PAUSE":t.mode==="paused"?"▶ RESUME":t.mode==="done"?"↻ START":"▶ START";$("#lessonTimerReset").hidden=t.mode==="idle";const base=["idle","done"].includes(t.mode)?t.total:remaining;for(const id of ["#lessonTimerMinus","#lessonTimerMinusSec"])$(id).disabled=base<=1000;for(const id of ["#lessonTimerPlus","#lessonTimerPlusSec"])$(id).disabled=base>=3600000;$("#lessonTimerCue").textContent=t.reflection?"♫ MUSIC ENDS":"🔔 CHIME AT END";}
   function clearTimerInterval(){if(lessonTimerInterval!==null){clearInterval(lessonTimerInterval);lessonTimerInterval=null;}}
   function cancelLessonTimer(){if(!lessonTimerState)return;const wasReflection=timedReflectionActive();clearTimerInterval();lessonTimerState=null;lessonTimerContext=null;if(wasReflection)stopGardenMusic();timerPanel.hidden=true;timerPanel.classList.remove("timer-large");document.body.classList.remove("lesson-timer-visible");$("#lessonTimerEnlarge").setAttribute("aria-expanded","false");$("#lessonTimerStatus").textContent="";}
-  function syncLessonTimer(){const context=timerContext();if(!context){timerPanel.hidden=true;timerPanel.classList.remove("timer-large");document.body.classList.remove("lesson-timer-visible");return;}if(!lessonTimerState||lessonTimerState.key!==context.key){cancelLessonTimer();const ms=lessonTimerPreferences.get(context.key)||180000;lessonTimerState={...context,reflection:false,total:ms,remaining:ms,deadline:0,mode:"idle"};}lessonTimerContext=context;timerPanel.hidden=false;document.body.classList.add("lesson-timer-visible");renderLessonTimer();}
+  let timerCollapsed=true;
+  document.addEventListener("click",e=>{if(e.target.closest("#toggleClassTimer")){timerCollapsed=!timerCollapsed;syncLessonTimer();}});
+  function syncLessonTimer(){const context=timerContext();if(!context){timerPanel.hidden=true;timerPanel.classList.remove("timer-large");document.body.classList.remove("lesson-timer-visible");return;}if(!lessonTimerState||lessonTimerState.key!==context.key){cancelLessonTimer();const ms=lessonTimerPreferences.get(context.key)||180000;lessonTimerState={...context,reflection:false,total:ms,remaining:ms,deadline:0,mode:"idle"};}lessonTimerContext=context;timerPanel.hidden=timerCollapsed;document.body.classList.toggle("lesson-timer-visible",!timerCollapsed);renderLessonTimer();}
   function lessonTimerTick(){if(!lessonTimerState||lessonTimerState.mode!=="running")return;if(timerRemaining()<=0){const t=lessonTimerState;t.remaining=0;t.mode="done";clearTimerInterval();if(t.reflection)stopGardenMusic();else playTimerChime();$("#lessonTimerStatus").textContent="TIME IS UP!";}renderLessonTimer();}
   function setLessonTime(ms){if(!lessonTimerState)return;const t=lessonTimerState;ms=Math.max(1000,Math.min(3600000,Math.round(ms/1000)*1000));if(t.mode==="idle"||t.mode==="done"){t.total=t.remaining=ms;t.mode="idle";lessonTimerPreferences.set(t.key,ms);$("#lessonTimerStatus").textContent="";}else{const old=timerRemaining();t.total=Math.max(ms,t.total+ms-old);t.remaining=ms;if(t.mode==="running")t.deadline=Date.now()+ms;}renderLessonTimer();}
   function changeLessonTime(deltaSeconds){if(!lessonTimerState)return;const t=lessonTimerState;const base=["idle","done"].includes(t.mode)?t.total:Math.ceil(timerRemaining()/1000)*1000;setLessonTime(base+deltaSeconds*1000);}
