@@ -22,7 +22,7 @@ body .timeline-wrap .step .work-support{display:flex!important;flex-wrap:wrap!im
 body .timeline-wrap .step .work-support>div{flex:1 1 65px!important;min-width:0!important;max-width:100%!important;overflow-wrap:anywhere}
 body .timeline-wrap .step .mini-gallery-nav,body .timeline-wrap .step img[hidden]{display:none!important}
 @media(max-width:800px){body .timeline-wrap .steps-row,body .timeline-wrap .timeline,body.lesson-timer-visible .timeline-wrap .steps-row,body.lesson-timer-visible .timeline-wrap .timeline{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:48px 0!important}body .timeline-wrap .step,body.lesson-timer-visible .timeline-wrap .step-interactive{width:100%!important}body .timeline-wrap .step:nth-of-type(even){border-right:0!important}body .timeline-wrap .steps-row:before,body .timeline-wrap .timeline:before{display:none!important}}
-</style></head>
+</style><style id="v512-fix">#quickTimerToggle{background:#fff9eb;color:#31553a;border:1px solid #bba35e;border-radius:10px;padding:.45em .7em;font-weight:800;white-space:nowrap}#quickTimerToggle[hidden],#lessonTimer[hidden],#wordGrid [hidden]{display:none!important}#wordGrid .word-card{width:100%;min-width:0}#wordGrid .word-picture{position:relative;display:block;width:100%}#wordGrid .word-picture img{width:100%;height:auto;object-fit:contain}#wordGrid.without-words .word-cover{display:block;position:absolute;left:3%;right:3%;bottom:3%;height:22%;background:#fff0a5}#wordGrid .mission-word-item{min-width:0;position:relative}#screen-words .word-tabs{display:flex;flex-wrap:wrap;gap:.5rem}#screen-words .word-tab{white-space:normal}#wordGrid.grinch-single{grid-template-columns:minmax(0,420px)!important;justify-content:center}#screen-words .grinch-mode-controls{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem}</style></head>
 <body>
 <header class="topbar">
 <div class="brand">❦ THE GRINCH ❦</div>
@@ -184,7 +184,7 @@ body .timeline-wrap .step .mini-gallery-nav,body .timeline-wrap .step img[hidden
 </section>
 <section class="screen info-screen" id="screen-words">
 <div class="words-shell">
-<div class="words-header"><div><div class="eyebrow">CHRISTMAS WORDS</div><h2>Look at the picture cards.</h2></div><div class="word-tabs"><button class="word-tab active" data-cat="decorations">DECORATIONS</button><button class="word-tab" data-cat="food">FOOD</button><button class="word-tab" data-cat="santa">SANTA</button><button class="word-tab" data-cat="grinch">GRINCH WORDS</button></div></div>
+<div class="words-header"><div><div class="eyebrow">OUR WORD WALL</div><h2>Look at the picture cards.</h2></div><div class="word-tabs"><button class="word-tab active" data-cat="decorations">CHRISTMAS WORDS</button><button class="word-tab" data-cat="food">CHRISTMAS FOOD AND DRINKS</button><button class="word-tab" data-cat="santa">SANTA CLAUS</button><button class="word-tab" data-cat="grinch">GRINCH WORDS</button></div></div>
 <div class="word-grid" id="wordGrid"></div>
 </div>
 </section>
@@ -205,7 +205,7 @@ body .timeline-wrap .step .mini-gallery-nav,body .timeline-wrap .step img[hidden
 <audio id="storyAudio" preload="auto"></audio>
 <audio id="grinchAudio" preload="auto" src="grinch-says.m4a"></audio>
 <dialog id="missionWordZoom" aria-label="Picture card"><button type="button" id="missionWordZoomClose">× CLOSE</button><div class="word-picture"><img alt="Picture card"><span class="word-cover" aria-hidden="true"></span></div></dialog><script defer="" src="site-data.js?v=20261206palette1"></script>
-<script defer="" src="script.js?v=510"></script>
+<script defer="" src="script.js?v=512"></script>
 <div aria-labelledby="teacherResetTitle" aria-modal="true" class="modal hidden" id="teacherResetModal" role="dialog">
 <div class="modal-card teacher-reset-card">
 <h3 id="teacherResetTitle">TEACHER MENU</h3>
