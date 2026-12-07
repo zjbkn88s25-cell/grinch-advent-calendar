@@ -11,7 +11,7 @@
   let pendingUnlock = null;
   let finalPart = 1;
   let storyPhase = "look";
-  const missionTitles=["Getting ready for our Christmas Mission","Let’s decorate Who-ville!","The Christmas Feast in Who-ville","Christmas Songs in Who-ville","Santa or the Grinch?","The Grinch and His Reindeer","The Grinch Escape Room"];
+  const missionTitles=["Getting ready for our Christmas Mission","Let’s decorate Who-ville!","The Christmas Feast in Who-ville","Christmas Songs in Who-ville","Santa Claus or the Grinch?","The Grinch and His Reindeer","The Grinch Escape Room"];
   missionTitles.slice(0,6).forEach((title,i)=>SITE_DATA.missions[i+1].name=title);
   SITE_DATA.missions[4].wordCategory="grinch";
   SITE_DATA.vocabulary.grinch=[["v5-assets/words/cave.webp", "cave"], ["v5-assets/words/mountain.webp", "mountain"], ["v5-assets/words/night.webp", "night"], ["v5-assets/words/lights.webp", "lights"], ["v5-assets/words/heart.webp", "heart"], ["v5-assets/words/christmas-songs.webp", "Christmas songs"], ["v5-assets/words/snow.webp", "snow"], ["v5-assets/words/children.webp", "children"], ["v5-assets/words/live.webp", "live"], ["v5-assets/words/eat.webp", "eat"], ["v5-assets/words/drink.webp", "drink"]];
