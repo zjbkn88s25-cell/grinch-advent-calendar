@@ -236,6 +236,18 @@
     show("mission-words");
   }
 
+
+  function openSanta22(mode){
+    stopAudio();
+    const layer=document.createElement('div'); layer.style.cssText='position:fixed;inset:0;z-index:2147483647;background:#fff8e7;display:flex;flex-direction:column';
+    const close=document.createElement('button');close.textContent='BACK TO WORK PLAN';close.style.cssText='padding:8px;background:#31553d;color:white;font:bold 16px system-ui';
+    const frame=document.createElement('iframe');frame.title='Santa Claus or the Grinch?';frame.allow='autoplay';frame.style.cssText='border:0;width:100%;flex:1;min-height:0';
+    function finish(){layer.remove();window.removeEventListener('message',receive);if(mode==='intro')showTask();}
+    function receive(e){if(e.source!==frame.contentWindow||e.origin!==location.origin)return;if(e.data==='santa22-back')finish();if(e.data==='santa22-complete')markCompleted(5);}
+    close.onclick=finish;window.addEventListener('message',receive);layer.append(close,frame);document.body.append(layer);frame.src='Santa_Mission_V522.html?entry='+mode;
+  }
+  document.addEventListener('click',e=>{const a=e.target.closest('a[data-santa22]');if(!a)return;e.preventDefault();openSanta22(a.dataset.santa22);});
+
   function showTask() {
     const m = SITE_DATA.missions[currentMission];
     $("#screen-task").classList.toggle("decorate-task", currentMission === 2);
@@ -308,7 +320,7 @@
     ];
     plan.push(["TEAM WORK","REFLECTION",currentMission===3?"Use your reflection puzzle. Reflect on your teamwork and choose a team goal. Reflect on your reading.":"Reflect on your teamwork. ICH – DU – WIR.","ui-teamwork.png","ui-reflect.png","entry"],["CLASS WORK",currentMission===3?"PRESENT & CHECK":"PRESENT",currentMission===3?"Read your clues aloud. Cross out the wrong pictures. Check together and get the next code.":"Present your results. Share your team reflection.","ui-class-work.png","ui-read.png","present"]);
     $("#stepsRow").innerHTML=plan.map(([social,action,text,picture,icon,mode],i)=>`<div class="step-card step"><span class="num">${i+1}</span><div class="step-icons"><img src="${picture}" alt=""><img src="${icon}" alt=""></div><b>${social}</b><strong>${action}</strong><p>${text}</p>${mode==="feast"?'<button type="button" class="garden-link primary feast-link">MARK THE PICTURES</button>':mode==="entry"?'<button type="button" class="garden-link primary" data-garden="entry">TOGETHER WE GROW!</button><button type="button" class="garden-link primary puzzle-link" data-puzzle="open">OUR TEAM REFLECTION PUZZLE</button>':mode==="present"?(currentMission===3?'<button type="button" class="garden-link primary" data-garden="present">PRESENT &amp; CHECK</button>':'<button type="button" class="garden-link primary" data-garden="present">WHOVILLE PRESENTS</button>')+'<button type="button" class="garden-link primary garden-results" data-garden="results">OUR GROWING JOURNEY</button>':''}</div>`).join("");
-    if([4,5].includes(currentMission)){const a=document.createElement("a");a.className="garden-link primary v5-board-link";a.href=currentMission===4?"v5-board.html?mode=song":"Santa_Mission_V521.html";a.textContent=currentMission===4?"SONG PUZZLE":"SANTA CLAUS OR THE GRINCH?";$("#stepsRow").lastElementChild.append(a);}
+    if([4,5].includes(currentMission)){const a=document.createElement("a");a.className="garden-link primary v5-board-link";a.href=currentMission===4?"v5-board.html?mode=song":"Santa_Mission_V522.html?entry=secure";a.textContent=currentMission===4?"SONG PUZZLE":"SANTA CLAUS OR THE GRINCH?";if(currentMission===5)a.dataset.santa22="secure";$("#stepsRow").lastElementChild.append(a);}
     if(currentMission>=4)$("#stepsRow").querySelectorAll(".puzzle-link").forEach(b=>b.remove());
     decorateWorkPlan();
     setupPhaseControls();
@@ -446,6 +458,7 @@
       storyAudio.src = m.secondAudio;
       return;
     }
+    if(currentMission===5){openSanta22("intro");return;}
     showTask();
   });
 
