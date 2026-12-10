@@ -397,6 +397,7 @@
     }
     if (n===4 && unlocked().has(n)) { openBellChoice(); return; }
     if (unlocked().has(n)) {
+      if(n===6 && window.whovilleFinale){window.whovilleFinale.start();return;}
       openMission(n);
       return;
     }
