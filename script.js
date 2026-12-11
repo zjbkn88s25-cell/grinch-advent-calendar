@@ -145,6 +145,7 @@
   }
 
   function askCode(n) {
+ if(n===6&&unlocked().has(6)){openMission(6);return;}
     pendingUnlock = n;
     $("#codeTitle").textContent = `Unlock Mission ${n}`;
     $("#codeInput").value = "";
@@ -841,7 +842,7 @@
     const mini=$("#miniJourney");mini.replaceChildren();for(let n=1;n<=6;n++){const chip=document.createElement("span");chip.className="progress-chip "+(done.has(n)?"progress-done":n===current?"progress-current":"progress-secret");chip.textContent=String(n);chip.title=available.has(n)?titles[n-1]:`Mission ${n}`;chip.setAttribute("aria-label",chip.title);if(done.has(n)){const tick=document.createElement("small");tick.textContent="✓";chip.append(tick);}mini.append(chip);}const goal=document.createElement("span");goal.className="progress-finale";goal.textContent="🔒";mini.append(goal);const count=document.createElement("span");count.className="progress-count";count.textContent=`${done.size}/6`;mini.append(count);mini.setAttribute("aria-label",`Our Christmas Journey: ${done.size} of 6 missions completed. Open overview.`);
   }
 
-  window.review6API={home:()=>{markCompleted(6);show("home");},words:()=>openWordWall(),material:(items,i)=>window.whovilleFinaleAPI.material(items,i)};
+  window.review6API={home:()=>{show("home");},words:()=>openWordWall(),material:(items,i)=>window.whovilleFinaleAPI.material(items,i)};
   window.whovilleFinaleAPI={show:()=>{show("mission7");syncLessonTimer();},home:()=>show("home"),video:()=>openJourneyVideo(),material:(items,i)=>{const group=document.createElement("div");group.className="step-material-icons";group.dataset.galleryKey="mission7:"+items[0][1];items.forEach(([src,label])=>{const b=document.createElement("button");b.className="step-material-button";b.dataset.src=src;b.dataset.label=label;group.append(b);});openMaterials(group.children[i]);}};
   $("#m7hotspot").onclick=()=>window.whovilleFinale?.heart();
   renderJourney();
