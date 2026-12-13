@@ -28,16 +28,25 @@ function talkTogether(){const wrap=document.createElement('div');wrap.className=
 function open(v){view=v;root.dataset.view=v;api.show();render();}
 function render(){stopAllAudio();const content=$('#m7content');content.replaceChildren();root.dataset.view=view;api.syncNav?.(view);
   if(view==='intro'||view==='assignment'){
-    const intro=view==='intro';const panel=document.createElement('div');panel.className='m7scene';
-    const card=document.createElement('div');card.className='m7missioncard';
-    const media=document.createElement('div');media.className='m7missionmedia';media.append(image(assets+(intro?'lock-cindy-grinch.webp':'lock-cindy.webp'),intro?'Cindy Lou and the Grinch':'Cindy Lou'));
-    const copy=document.createElement('div');copy.className='m7missioncopy';
-    const eyebrow=document.createElement('div');eyebrow.className='m7eyebrow';eyebrow.textContent='THE ESCAPE ROOM';
-    copy.append(eyebrow,heading(intro?'LOOK AND LISTEN':'YOUR MISSION'));
-    const track=audio(intro?'lock-start.m4a':'lock-mission.m4a','▶ PLAY AUDIO');copy.append(track.box,talkTogether());
-    if(!intro){const steps=document.createElement('div');steps.className='m7actions';for(const [icon,t] of [['📖','READ & THINK'],['💬','SHARE YOUR IDEAS'],['🧩','SOLVE TOGETHER'],['🔎','FIND THE NEXT CLUE']]){const e=document.createElement('div');e.textContent=icon+' '+t;steps.append(e);}copy.append(steps);}
-    const actions=document.createElement('div');actions.className='m7pageactions';actions.append(button('← BACK',()=>intro?api.home():open('intro'),'secondary'),button(intro?'NEXT →':'YOUR WORK PLAN →',()=>open(intro?'assignment':'plan')));copy.append(actions);
-    card.append(media,copy);panel.append(card);content.append(panel);return;
+    const intro=view==='intro';
+    const card=document.createElement('div');card.className='story-card m7-story-card';
+    const media=document.createElement('div');media.className='story-image-wrap';
+    media.append(image(assets+(intro?'lock-cindy-grinch.webp':'lock-cindy.webp'),intro?'Cindy Lou and the Grinch':'Cindy Lou'));
+    const side=document.createElement('div');side.className='story-side';
+    const eyebrow=document.createElement('div');eyebrow.className='eyebrow';eyebrow.textContent='THE ESCAPE ROOM';
+    side.append(eyebrow,heading(intro?'LOOK AND LISTEN':'YOUR MISSION'));
+    const track=audio(intro?'lock-start.m4a':'lock-mission.m4a','▶ PLAY AUDIO');
+    track.button.className='primary audio-button';
+    track.box.className='m7-story-audio';
+    side.append(track.box);
+    const talk=document.createElement('div');talk.className='story-talk';
+    const talkText=document.createElement('p');talkText.textContent='💬 Talk together.';
+    const chime=button('🔔 TALK TOGETHER',()=>{api.playTalkChime?.();},'primary talk-signal');
+    talk.append(talkText,chime);side.append(talk);
+    if(!intro){const steps=document.createElement('div');steps.className='m7actions m7-story-actions';for(const [icon,t] of [['📖','READ & THINK'],['💬','SHARE YOUR IDEAS'],['🧩','SOLVE TOGETHER'],['🔎','FIND THE NEXT CLUE']]){const e=document.createElement('div');e.textContent=icon+' '+t;steps.append(e);}side.append(steps);}
+    const actions=document.createElement('div');actions.className='mission-page-nav m7-story-nav';
+    actions.append(button('← BACK',()=>intro?api.home():open('intro'),'primary mission-back'),button(intro?'NEXT →':'YOUR WORK PLAN →',()=>open(intro?'assignment':'plan'),'primary'));
+    side.append(actions);card.append(media,side);content.append(card);return;
   }
   if(view==='plan'){
     const goal=document.createElement('div');goal.className='goal-strip';goal.innerHTML='<img class="goal-flag" src="ui-goal.png" alt=""><div><div class="mini-label">YOUR GOAL</div><h2><span class="decorate-title">The Grinch Escape Room</span>Bring Christmas back to Whoville!</h2></div>';content.append(goal);const title=heading('YOUR WORK PLAN');title.className='timeline-title';content.append(title);const row=document.createElement('div');row.className='m7timeline';
@@ -45,7 +54,7 @@ function render(){stopAllAudio();const content=$('#m7content');content.replaceCh
   }
   renderHeart(content);
 }
-function heartPx(count){return [86,150,225,310,400,500][Math.max(0,Math.min(5,count))];}
+function heartPx(count){return [64,88,116,146,178,215][Math.max(0,Math.min(5,count))];}
 function renderHeart(content){
   const count=state.progress, complete=count===HEART_DIGITS.length, grew=count!==lastHeartCount;
   const panel=document.createElement('div');panel.className='m7heartpanel'+(complete?' m7complete':'');
