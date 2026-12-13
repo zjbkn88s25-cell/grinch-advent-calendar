@@ -25,9 +25,7 @@ function image(src,alt,cls=''){const im=document.createElement('img');im.src=src
 function heading(t){const h=document.createElement('h2');h.textContent=t;return h;}
 function talkTogether(){const wrap=document.createElement('div');wrap.className='m7talk';const p=document.createElement('strong');p.textContent='💬 Talk together.';const music=button('♫ MUSIC',()=>{api.toggleTalkMusic?.();},'m7music');wrap.append(p,music);return wrap;}
 function open(v){view=v;root.dataset.view=v;api.show();render();}
-function ensureNav(){let nav=root.querySelector('.m7bottomnav');if(nav)return nav;nav=document.createElement('nav');nav.className='m7bottomnav';nav.setAttribute('aria-label','Escape Room navigation');const specs=[['⌂','HOME',()=>api.home()],['🗺','MISSIONS',()=>api.missions?.()],['▧','LOOK',()=>open('intro')],['文','WORDS',()=>api.words?.()],['🎧','LISTEN',()=>open('assignment')],['▦','WORK PLAN',()=>open('plan')],['⚙','TEACHER TOOLS',()=>$('#m7settings')?.click()]];for(const [icon,label,fn] of specs){const b=button('',fn,'m7navbutton');b.innerHTML=`<span>${icon}</span><b>${label}</b>`;b.dataset.m7nav=label.toLowerCase();nav.append(b);}root.append(nav);return nav;}
-function syncNav(){const nav=ensureNav();nav.querySelectorAll('button').forEach(b=>b.removeAttribute('aria-current'));const key=view==='intro'?'look':view==='assignment'?'listen':view==='plan'?'work plan':'';if(key){const b=[...nav.querySelectorAll('button')].find(x=>x.dataset.m7nav===key);if(b)b.setAttribute('aria-current','page');}}
-function render(){stopAllAudio();const content=$('#m7content');content.replaceChildren();root.dataset.view=view;syncNav();
+function render(){stopAllAudio();const content=$('#m7content');content.replaceChildren();root.dataset.view=view;api.syncNav?.(view);
   if(view==='intro'||view==='assignment'){
     const intro=view==='intro';const panel=document.createElement('div');panel.className='m7scene';
     panel.append(heading(intro?'LOOK AND LISTEN':'YOUR MISSION'),image(assets+(intro?'dialog.webp':'cindy.webp'),intro?'Cindy Lou and the Grinch':'Cindy Lou'));
