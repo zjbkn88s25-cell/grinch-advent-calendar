@@ -104,5 +104,5 @@ $('#m7settings').onclick=()=>{
 };
 new MutationObserver(()=>{if(!root.classList.contains('active'))stopAllAudio();}).observe(root,{attributes:true,attributeFilter:['class']});
 $('#m7back').onclick=()=>open('plan');$('#m7home').onclick=()=>api.home();
-window.whovilleFinale={start:()=>open('intro'),plan:()=>open('plan'),assignment:()=>open('assignment'),heart:()=>{if(state.ready)open('heart');else alert('Find the heart after your team reflection.');},ready:()=>state.ready,complete:()=>state.progress===HEART_DIGITS.length};
+window.whovilleFinale={start:()=>open('intro'),plan:()=>open('plan'),assignment:()=>open('assignment'),heart:()=>open('heart'),ready:()=>state.ready,complete:()=>state.progress===HEART_DIGITS.length};
 })();

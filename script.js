@@ -92,6 +92,20 @@
     localStorage.setItem(storeKey, JSON.stringify([...set]));
   }
 
+  const sleighUnlockKey = "whovilleSleighUnlockedV1";
+  function sleighUnlocked() {
+    const set = unlocked();
+    const open = set.has(6) || localStorage.getItem(sleighUnlockKey) === "1";
+    if (open) {
+      if (!set.has(6)) { set.add(6); saveUnlocked(set); }
+      try { localStorage.setItem(sleighUnlockKey, "1"); } catch {}
+    }
+    return open;
+  }
+  function rememberSleighUnlocked() {
+    try { localStorage.setItem(sleighUnlockKey, "1"); } catch {}
+  }
+
   function nextMissionNumber() {
     const set = unlocked();
     for (let n = 2; n <= 6; n++) {
@@ -163,6 +177,7 @@
       markCompleted(pendingUnlock-1);
       set.add(pendingUnlock);
       saveUnlocked(set);
+      if (pendingUnlock === 6) rememberSleighUnlocked();
       renderJourney();
       $("#codeModal").classList.add("hidden");
       const n = pendingUnlock;
@@ -435,7 +450,7 @@
   let toastTimer;
   $$(".vocab-hotspot").forEach(h => h.addEventListener("click", () => {
     const w = h.dataset.word;
-    if(w === "sleigh"){const open=unlocked();if(open.has(6)){openMission(6);}else if(open.has(5)){askCode(6);}else {$("#wrongWord").textContent="Not this mission yet.";$("#wrongToast").classList.remove("hidden");clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("#wrongToast").classList.add("hidden"),2200);}return;}
+    if(w === "sleigh"){const open=unlocked();if(sleighUnlocked()){rememberSleighUnlocked();openMission(6);}else if(open.has(5)){askCode(6);}else {$("#wrongWord").textContent="Not this mission yet.";$("#wrongToast").classList.remove("hidden");clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("#wrongToast").classList.add("hidden"),2200);}return;}
     $("#wrongWord").textContent = `${w.charAt(0).toUpperCase() + w.slice(1)} — not this one.`;
     $("#wrongToast").classList.remove("hidden");
     clearTimeout(toastTimer);
