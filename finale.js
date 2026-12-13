@@ -29,7 +29,7 @@ function open(v){view=v;root.dataset.view=v;api.show();render();}
 function render(){stopAllAudio();const content=$('#m7content');content.replaceChildren();root.dataset.view=view;api.syncNav?.(view);
   if(view==='intro'||view==='assignment'){
     const intro=view==='intro';
-    const card=document.createElement('div');card.className='story-card m7-story-card';
+    const card=document.createElement('div');card.className='story-card';
     const media=document.createElement('div');media.className='story-image-wrap';
     media.append(image(assets+(intro?'lock-cindy-grinch.webp':'lock-cindy.webp'),intro?'Cindy Lou and the Grinch':'Cindy Lou'));
     const side=document.createElement('div');side.className='story-side';
@@ -37,14 +37,14 @@ function render(){stopAllAudio();const content=$('#m7content');content.replaceCh
     side.append(eyebrow,heading(intro?'LOOK AND LISTEN':'YOUR MISSION'));
     const track=audio(intro?'lock-start.m4a':'lock-mission.m4a','▶ PLAY AUDIO');
     track.button.className='primary audio-button';
-    track.box.className='m7-story-audio';
+    track.box.className='m7audio';
     side.append(track.box);
     const talk=document.createElement('div');talk.className='story-talk';
     const talkText=document.createElement('p');talkText.textContent='💬 Talk together.';
     const chime=button('🔔 TALK TOGETHER',()=>{api.playTalkChime?.();},'primary talk-signal');
     talk.append(talkText,chime);side.append(talk);
     if(!intro){const steps=document.createElement('div');steps.className='m7actions m7-story-actions';for(const [icon,t] of [['📖','READ & THINK'],['💬','SHARE YOUR IDEAS'],['🧩','SOLVE TOGETHER'],['🔎','FIND THE NEXT CLUE']]){const e=document.createElement('div');e.textContent=icon+' '+t;steps.append(e);}side.append(steps);}
-    const actions=document.createElement('div');actions.className='mission-page-nav m7-story-nav';
+    const actions=document.createElement('div');actions.className='mission-page-nav';
     actions.append(button('← BACK',()=>intro?api.home():open('intro'),'primary mission-back'),button(intro?'NEXT →':'YOUR WORK PLAN →',()=>open(intro?'assignment':'plan'),'primary'));
     side.append(actions);card.append(media,side);content.append(card);return;
   }
