@@ -845,8 +845,9 @@
   const journeyOverlay=document.createElement("section");journeyOverlay.id="journeyOverlay";journeyOverlay.hidden=true;journeyOverlay.setAttribute("role","dialog");journeyOverlay.setAttribute("aria-label","Our Christmas Journey");journeyOverlay.innerHTML='<div class="journey-overlay-card"><button type="button" class="journey-close" aria-label="Close missions">×</button><h2>OUR CHRISTMAS JOURNEY</h2><p>Different strengths. One team. One mission.</p><div class="journey-track overlay-track"></div><button type="button" class="journey-return">← BACK TO CURRENT MISSION</button></div>';document.body.append(journeyOverlay);
   const videoOverlay=document.createElement("section");videoOverlay.id="journeyVideo";videoOverlay.hidden=true;videoOverlay.setAttribute("role","dialog");videoOverlay.setAttribute("aria-label","Escape Room explanation");videoOverlay.innerHTML='<div class="journey-video-card"><button type="button" class="journey-close" aria-label="Close video">×</button><h2>THE ESCAPE ROOM</h2><div class="journey-video-slot"></div><div class="journey-video-actions"><button type="button" class="journey-return">← BACK</button><a class="journey-return journey-open-video" target="_blank" rel="noopener">OPEN VIDEO ↗</a></div></div>';document.body.append(videoOverlay);
   let journeyOpener=null;
-  function openJourneyOverlay(){journeyOpener=document.activeElement;renderJourney();journeyOverlay.hidden=false;journeyOverlay.querySelector(".journey-close").focus({preventScroll:true});}
-  function closeJourneyOverlay(){if(!journeyOverlay.hidden){journeyOverlay.hidden=true;journeyOpener?.focus({preventScroll:true});journeyOpener=null;}closeJourneyVideo();}
+  function setHeartVisibility(hidden){const heart=$("#m7hotspot");if(!heart)return;heart.hidden=hidden;heart.style.display=hidden?"none":"flex";heart.setAttribute("aria-hidden",String(hidden));heart.tabIndex=hidden?-1:0;}
+  function openJourneyOverlay(){journeyOpener=document.activeElement;renderJourney();setHeartVisibility(true);journeyOverlay.hidden=false;journeyOverlay.querySelector(".journey-close").focus({preventScroll:true});}
+  function closeJourneyOverlay(){if(!journeyOverlay.hidden){journeyOverlay.hidden=true;journeyOpener?.focus({preventScroll:true});journeyOpener=null;}closeJourneyVideo();syncHeartWithJourney();}
   function openJourneyVideo(){const original=$("#screen-escape .video-box iframe");if(!original)return;const copy=original.cloneNode(true);copy.title="Escape Room explanation";copy.setAttribute("allow","autoplay; fullscreen");const link=videoOverlay.querySelector(".journey-open-video");if(link)link.href=original.src;videoOverlay.querySelector(".journey-video-slot").replaceChildren(copy);videoOverlay.hidden=false;videoOverlay.querySelector(".journey-close").focus({preventScroll:true});}
   function closeJourneyVideo(){if(videoOverlay.hidden)return;videoOverlay.hidden=true;videoOverlay.querySelector(".journey-video-slot").replaceChildren();}
   journeyOverlay.querySelectorAll(".journey-close,.journey-return").forEach(b=>b.onclick=closeJourneyOverlay);
@@ -854,12 +855,8 @@
   $("#miniJourney").onclick=openJourneyOverlay;
   const homeJourneyToggle=$("#homeJourneyToggle"), homeJourneyTrack=$("#homeJourneyTrack");
   function syncHeartWithJourney(){
-    const heart=$("#m7hotspot");
-    if(!heart)return;
-    const journeyOpen=!homeJourneyTrack.hidden;
-    heart.hidden=journeyOpen;
-    heart.setAttribute("aria-hidden",String(journeyOpen));
-    heart.tabIndex=journeyOpen?-1:0;
+    const journeyOpen=!homeJourneyTrack.hidden || !journeyOverlay.hidden || !videoOverlay.hidden;
+    setHeartVisibility(journeyOpen);
   }
   homeJourneyToggle.onclick=()=>{
     const open=homeJourneyTrack.hidden;
