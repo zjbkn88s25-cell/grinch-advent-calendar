@@ -400,7 +400,10 @@
     }
     if (n===4 && unlocked().has(n)) { openBellChoice(); return; }
     if (unlocked().has(n)) {
-      if(n===6){openMission(6);return;}
+      if(n===6){
+        if(window.review6?.released() && window.whovilleFinale){window.whovilleFinale.start();return;}
+        openMission(6);return;
+      }
       openMission(n);
       return;
     }
