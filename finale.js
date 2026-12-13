@@ -1,21 +1,21 @@
 (() => {
 'use strict';
 const api=window.whovilleFinaleAPI;if(!api)return;
-const $=s=>document.querySelector(s), root=$('#screen-mission7'), key='whovilleMission7HeartV1';
-const DEFAULT_CODE='24126';
-let state={code:DEFAULT_CODE,used:false,ready:false,steps:[],finalSeen:false};
+const $=s=>document.querySelector(s), root=$('#screen-mission7'), key='whovilleMission7HeartV2', oldKey='whovilleMission7HeartV1';
+const HEART_DIGITS=['2','4','1','2','6'];
+let state={progress:0,ready:false,steps:[],finalSeen:false};
 try{
   const x=JSON.parse(localStorage.getItem(key));
-  if(x&&typeof x==='object'){
-    const migratedUsed = x.used===true || (Array.isArray(x.used) && x.used.includes(DEFAULT_CODE));
-    state={...state,...x,code:(typeof x.code==='string'&&/^\d{1,8}$/.test(x.code))?x.code:DEFAULT_CODE,used:migratedUsed,ready:!!x.ready,steps:Array.isArray(x.steps)?x.steps:[],finalSeen:!!x.finalSeen};
-    delete state.codes;
+  if(x&&typeof x==='object') state={...state,...x,progress:Math.max(0,Math.min(5,Number(x.progress)||0)),ready:!!x.ready,steps:Array.isArray(x.steps)?x.steps:[],finalSeen:!!x.finalSeen};
+  else {
+    const old=JSON.parse(localStorage.getItem(oldKey));
+    if(old&&typeof old==='object') state.ready=!!old.ready;
   }
 }catch{}
 function save(){try{localStorage.setItem(key,JSON.stringify(state));}catch{const s=$('#m7status');if(s)s.textContent='Progress could not be saved in this browser.';}}
 const assets='';
-const messages=['A small heart …','MISSION COMPLETE!'];
-let view='intro', phase=0, lastHeartCount=state.used?1:0;
+const messages=['A small heart …','Our heart is growing!','Together we grow!','Our strengths make us stronger!','Almost there!','MISSION COMPLETE!'];
+let view='intro', phase=0, lastHeartCount=state.progress;
 const materials=[['mission1-role-cards.png','Role cards'],['team-board-4.png','Team Board · 4'],['team-board-5.png','Team Board · 5']];
 const reflect=[...Array.from({length:5},(_,i)=>[`reflection-puzzle-${i+1}.png`,['My reflection','Your strength','Thank you','Keep growing','Our team'][i]]),[assets+'team-heart.webp','Our Team Heart']];
 const phases=[['PLAN','TEAM WORK','Sprecht darüber, warum ihr euch für eure Aufgaben entschieden habt und welche Stärken ihr einbringt.','ui-teamwork.png',materials],['ESCAPE ROOM','TEAM WORK','Read and think. Share your ideas. Solve the tasks together. Find the next clue.','home-lock.png',[]],['REFLECT','TEAM WORK','Reflektiert eure Zusammenarbeit. Haltet eure gemeinsamen Stärken auf dem Teamherz fest.','ui-reflect.png',reflect],["FIND THE GRINCH’S HEART!",'CLASS WORK','Trefft euch vorne. Find the Grinch’s heart!','hotspot.png',[]]];
@@ -24,7 +24,7 @@ function stopAllAudio(except=null){root.querySelectorAll('audio').forEach(a=>{if
 function audio(name,label,{onTime=null,onEnded=null}={}){const box=document.createElement('div'),b=button(label,async()=>{if(!a.paused){a.pause();return;}stopAllAudio(a);try{await a.play();}catch{msg.textContent='Audio could not be played. Tap again.';}}),a=document.createElement('audio'),msg=document.createElement('p');a.preload='metadata';a.src=assets+name;a.onplay=()=>{b.textContent='■ PAUSE';msg.textContent='';};a.onpause=()=>{if(!a.ended)b.textContent=label;};a.onended=()=>{b.textContent=label;if(onEnded)onEnded();};if(onTime)a.ontimeupdate=()=>onTime(a.currentTime,a);box.className='m7audio';box.append(b,a,msg);return {box,a,button:b};}
 function image(src,alt,cls=''){const im=document.createElement('img');im.src=src;im.alt=alt;if(cls)im.className=cls;return im;}
 function heading(t){const h=document.createElement('h2');h.textContent=t;return h;}
-function talkTogether(){const wrap=document.createElement('div');wrap.className='m7talk';const p=document.createElement('strong');p.textContent='💬 Talk together.';const music=button('♫ MUSIC',()=>{api.toggleTalkMusic?.();},'m7music');wrap.append(p,music);return wrap;}
+function talkTogether(){const wrap=document.createElement('div');wrap.className='m7talk';const p=document.createElement('strong');p.textContent='💬 Talk together.';const chime=button('🔔 TALK TOGETHER',()=>{api.playTalkChime?.();},'m7music');wrap.append(p,chime);return wrap;}
 function open(v){view=v;root.dataset.view=v;api.show();render();}
 function render(){stopAllAudio();const content=$('#m7content');content.replaceChildren();root.dataset.view=view;api.syncNav?.(view);
   if(view==='intro'||view==='assignment'){
@@ -45,20 +45,64 @@ function render(){stopAllAudio();const content=$('#m7content');content.replaceCh
   }
   renderHeart(content);
 }
-function heartPx(count){return count?500:86;}
-function renderHeart(content){const count=state.used?1:0,complete=state.used;const panel=document.createElement('div');panel.className='m7heartpanel'+(complete?' m7complete':'');panel.append(heading(complete?'MISSION COMPLETE!':'Our Growing Heart'));
-  const heart=button('',()=>{if(!complete)openCode();},'m7heart');heart.setAttribute('aria-label',complete?'Our full heart':'Enter your secret number');heart.append(image(assets+'heart.jpg','Our growing heart'));heart.style.width=Math.min(heartPx(count),500)+'px';panel.append(heart,heading(messages[count]));
-  if(count!==lastHeartCount&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const from=heartPx(lastHeartCount),to=heartPx(count);heart.animate([{width:from+'px',transform:'scale(.92)'},{width:to+'px',transform:'scale(1.08)'},{width:to+'px',transform:'scale(1)'}],{duration:900,easing:'cubic-bezier(.2,.8,.2,1)'});}lastHeartCount=count;
-  const dots=document.createElement('div');dots.className='m7dots';dots.textContent=complete?'✓':'○';panel.append(dots);
-  if(!complete){panel.append(button('ENTER YOUR SECRET NUMBER',openCode));content.append(panel);return;}
-  const stage=document.createElement('div');stage.className='m7finalstage';const first=image('heart-scene-before.webp','Cindy Lou and the Grinch standing together','m7finalimage'+(state.finalSeen?'':' active'));const second=image('heart-scene-embrace.webp','Cindy Lou and the Grinch hugging','m7finalimage'+(state.finalSeen?' active':''));stage.append(first,second);panel.append(stage);
-  const finalMessage=document.createElement('div');finalMessage.className='m7finalmessage';finalMessage.hidden=!state.finalSeen;const p=document.createElement('p');p.textContent='You saved Christmas!\nYou discovered your strengths.\nYou worked together.\nYou made our heart grow.\nDifferent strengths. One team. One heart.\nMerry Christmas, Christmas Helpers!';finalMessage.append(p);
-  const songs=document.createElement('div');songs.className='m7songs';songs.append(audio('christmas-chorus.m4a','▶ OUR CHRISTMAS CHORUS').box,audio('christmas-song.mp3','▶ OUR CHRISTMAS SONG').box);finalMessage.append(songs);panel.append(finalMessage);
-  const finalAudio=audio('heart-dialogue.m4a','▶ PLAY AUDIO',{onTime:t=>{const embrace=t>=49.4;first.classList.toggle('active',!embrace);second.classList.toggle('active',embrace);},onEnded:()=>{state.finalSeen=true;save();first.classList.remove('active');second.classList.add('active');finalMessage.hidden=false;finalMessage.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'});}});panel.insertBefore(finalAudio.box,finalMessage);content.append(panel);if(!state.finalSeen){requestAnimationFrame(()=>finalAudio.a.play().catch(()=>{}));}
+function heartPx(count){return [86,150,225,310,400,500][Math.max(0,Math.min(5,count))];}
+function renderHeart(content){
+  const count=state.progress, complete=count===HEART_DIGITS.length, grew=count!==lastHeartCount;
+  const panel=document.createElement('div');panel.className='m7heartpanel'+(complete?' m7complete':'');
+  panel.append(heading(complete?'MISSION COMPLETE!':'Our Growing Heart'));
+  const heart=button('',()=>{if(!complete)openCode();},'m7heart');
+  heart.setAttribute('aria-label',complete?'Our full heart':'Enter one heart number');
+  heart.append(image(assets+'heart.jpg','Our growing heart'));
+  heart.style.width=heartPx(count)+'px';
+  panel.append(heart,heading(messages[count]));
+  if(grew&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    const from=heartPx(lastHeartCount),to=heartPx(count);
+    heart.animate([{width:from+'px',transform:'scale(.92)'},{width:to+'px',transform:'scale(1.08)'},{width:to+'px',transform:'scale(1)'}],{duration:900,easing:'cubic-bezier(.2,.8,.2,1)'});
+  }
+  lastHeartCount=count;
+  const dots=document.createElement('div');dots.className='m7dots';dots.textContent=Array.from({length:5},(_,i)=>i<count?'✓':'○').join('  ');panel.append(dots);
+  if(!complete){
+    const helper=document.createElement('p');helper.className='m7hearthelper';helper.textContent='One heart. One number. Bring the numbers together.';
+    panel.append(helper,button('ENTER ONE NUMBER',openCode));content.append(panel);return;
+  }
+  const finale=document.createElement('div');finale.className='m7finale-reveal';
+  if(grew) finale.hidden=true;
+  const stage=document.createElement('div');stage.className='m7finalstage';
+  const first=image('heart-scene-before.webp','Cindy Lou and the Grinch standing together','m7finalimage'+(state.finalSeen?'':' active'));
+  const second=image('heart-scene-embrace.webp','Cindy Lou and the Grinch hugging','m7finalimage'+(state.finalSeen?' active':''));
+  stage.append(first,second);finale.append(stage);
+  const finalMessage=document.createElement('div');finalMessage.className='m7finalmessage';finalMessage.hidden=!state.finalSeen;
+  const p=document.createElement('p');p.textContent='You saved Christmas!\nYou discovered your strengths.\nYou worked together.\nYou made our heart grow.\nDifferent strengths. One team. One heart.\nMerry Christmas, Christmas Helpers!';finalMessage.append(p);
+  const songs=document.createElement('div');songs.className='m7songs';songs.append(audio('christmas-chorus.m4a','▶ OUR CHRISTMAS CHORUS').box,audio('christmas-song.mp3','▶ OUR CHRISTMAS SONG').box);finalMessage.append(songs);
+  const finalAudio=audio('heart-dialogue.m4a','▶ PLAY AUDIO',{onTime:t=>{const embrace=t>=49.4;first.classList.toggle('active',!embrace);second.classList.toggle('active',embrace);},onEnded:()=>{state.finalSeen=true;save();first.classList.remove('active');second.classList.add('active');finalMessage.hidden=false;finalMessage.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'});}});
+  finale.append(finalAudio.box,finalMessage);panel.append(finale);content.append(panel);
+  if(grew){setTimeout(()=>{finale.hidden=false;finale.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'});},1000);}
 }
-function openCode(){let code=$('#m7code');if(!code){code=document.createElement('dialog');code.id='m7code';code.innerHTML='<form><h2>Enter your secret number!</h2><input aria-label="Secret number" inputmode="numeric" pattern="[0-9]{1,8}" required maxlength="8"><p role="status"></p><button class="primary">CHECK</button><button type="button">CANCEL</button></form>';root.append(code);code.querySelector('button[type=button]').onclick=()=>code.close();code.querySelector('form').onsubmit=e=>{e.preventDefault();const input=code.querySelector('input'),v=input.value.trim(),msg=code.querySelector('p');if(v!==state.code){msg.textContent='Try again!';return;}if(state.used){msg.textContent='This number has already been used.';return;}lastHeartCount=state.used?1:0;state.used=true;save();input.value='';msg.textContent='';code.close();render();};}code.showModal();code.querySelector('input').focus();}
-$('#m7settings').onclick=()=>{const d=document.createElement('dialog');d.className='m7settings';d.append(heading('TEACHER · HEART SETTINGS'));const p=document.createElement('p');p.textContent='One secret number for the heart.';d.append(p);const i=document.createElement('input');i.value=state.code;i.inputMode='numeric';i.disabled=state.used;d.append(i);d.append(button('SAVE',()=>{const value=i.value.trim();if(!/^\d{1,8}$/.test(value)){p.textContent='Enter one number.';return;}state.code=value;save();d.close();}),button('RESET HEART ONLY',()=>{if(confirm('Reset only the heart? All other data stays unchanged.')){state.used=false;state.finalSeen=false;lastHeartCount=0;save();d.close();render();}}),button('CLOSE',()=>d.close()));d.onclose=()=>d.remove();document.body.append(d);d.showModal();};
+function openCode(){
+  let code=$('#m7code');
+  if(!code){
+    code=document.createElement('dialog');code.id='m7code';
+    code.innerHTML='<form><h2>Enter one heart number!</h2><input aria-label="Heart number" inputmode="numeric" pattern="[0-9]" required maxlength="1"><p class="m7codehint">One heart = one number.</p><p role="status"></p><button class="primary">CHECK</button><button type="button">CANCEL</button></form>';
+    root.append(code);
+    code.querySelector('button[type=button]').onclick=()=>code.close();
+    code.querySelector('form').onsubmit=e=>{
+      e.preventDefault();
+      const input=code.querySelector('input'),v=input.value.trim(),msg=code.querySelector('p[role=status]');
+      const expected=HEART_DIGITS[state.progress];
+      if(v!==expected){msg.textContent='Try again!';return;}
+      if(state.progress>=HEART_DIGITS.length){msg.textContent='The heart is already complete.';return;}
+      lastHeartCount=state.progress;state.progress+=1;state.finalSeen=false;save();input.value='';msg.textContent='';code.close();render();
+    };
+  }
+  code.showModal();code.querySelector('input').focus();
+}
+$('#m7settings').onclick=()=>{
+  const d=document.createElement('dialog');d.className='m7settings';d.append(heading('TEACHER · HEART SETTINGS'));
+  const p=document.createElement('p');p.textContent='Heart numbers: 2 · 4 · 1 · 2 · 6. Each heart gives one number.';d.append(p);
+  d.append(button('RESET HEART ONLY',()=>{if(confirm('Reset only the heart? All other data stays unchanged.')){state.progress=0;state.finalSeen=false;lastHeartCount=0;save();d.close();render();}}),button('CLOSE',()=>d.close()));
+  d.onclose=()=>d.remove();document.body.append(d);d.showModal();
+};
 new MutationObserver(()=>{if(!root.classList.contains('active'))stopAllAudio();}).observe(root,{attributes:true,attributeFilter:['class']});
 $('#m7back').onclick=()=>open('plan');$('#m7home').onclick=()=>api.home();
-window.whovilleFinale={start:()=>open('intro'),plan:()=>open('plan'),assignment:()=>open('assignment'),heart:()=>{if(state.ready)open('heart');else alert('Find the heart after your team reflection.');},ready:()=>state.ready,complete:()=>state.used};
+window.whovilleFinale={start:()=>open('intro'),plan:()=>open('plan'),assignment:()=>open('assignment'),heart:()=>{if(state.ready)open('heart');else alert('Find the heart after your team reflection.');},ready:()=>state.ready,complete:()=>state.progress===HEART_DIGITS.length};
 })();
