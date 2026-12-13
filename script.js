@@ -435,7 +435,7 @@
   let toastTimer;
   $$(".vocab-hotspot").forEach(h => h.addEventListener("click", () => {
     const w = h.dataset.word;
-    if(w === "sleigh"){if(unlocked().has(5))askCode(6);else {$("#wrongWord").textContent="Not this mission yet.";$("#wrongToast").classList.remove("hidden");clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("#wrongToast").classList.add("hidden"),2200);}return;}
+    if(w === "sleigh"){const open=unlocked();if(open.has(6)){openMission(6);}else if(open.has(5)){askCode(6);}else {$("#wrongWord").textContent="Not this mission yet.";$("#wrongToast").classList.remove("hidden");clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("#wrongToast").classList.add("hidden"),2200);}return;}
     $("#wrongWord").textContent = `${w.charAt(0).toUpperCase() + w.slice(1)} — not this one.`;
     $("#wrongToast").classList.remove("hidden");
     clearTimeout(toastTimer);
