@@ -54,3 +54,95 @@
   #screen-mission7 .m7heart{max-width:145px!important}
   #screen-mission7 .m7finalstage{width:min(290px,78vw);height:min(165px,21vh)}
 }
+
+/* V5.63 — Smartboard overview: keep the complete Escape Room work plan in one view. */
+@media (min-width: 900px) and (min-height: 600px){
+  #screen-mission7[data-view="plan"]{
+    overflow:hidden;
+    padding:6px 14px 8px;
+  }
+  #screen-mission7[data-view="plan"] #m7content{
+    max-width:1500px;
+    height:calc(100vh - 118px);
+    display:flex;
+    flex-direction:column;
+    gap:2px;
+  }
+  #screen-mission7[data-view="plan"] .goal-strip{
+    min-height:0;
+    padding:6px 14px;
+    margin:0 0 2px;
+    border-radius:12px;
+  }
+  #screen-mission7[data-view="plan"] .goal-strip .goal-flag{height:34px;width:auto}
+  #screen-mission7[data-view="plan"] .goal-strip .mini-label{font-size:11px;line-height:1}
+  #screen-mission7[data-view="plan"] .goal-strip h2{
+    font-size:clamp(17px,1.55vw,25px);
+    line-height:1.04;
+    margin:0;
+  }
+  #screen-mission7[data-view="plan"] .goal-strip .decorate-title{margin-right:8px}
+  #screen-mission7[data-view="plan"] .timeline-title{
+    font-size:clamp(18px,1.6vw,27px);
+    line-height:1;
+    margin:3px 0 5px;
+  }
+  #screen-mission7[data-view="plan"] .m7timeline{
+    flex:1 1 auto;
+    min-height:0;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    padding:5px;
+    border-radius:12px;
+    overflow:hidden;
+  }
+  #screen-mission7[data-view="plan"] .m7step{
+    min-height:0;
+    padding:4px 6px;
+    gap:2px;
+    justify-content:flex-start;
+    overflow:hidden;
+  }
+  #screen-mission7[data-view="plan"] .m7number{height:29px}
+  #screen-mission7[data-view="plan"] .m7social,
+  #screen-mission7[data-view="plan"] .m7motif{height:34px;max-width:76%}
+  #screen-mission7[data-view="plan"] .m7step>img+img+img+text{font-size:11px}
+  #screen-mission7[data-view="plan"] .m7step h2{
+    font-size:clamp(13px,1.1vw,18px);
+    line-height:1.02;
+    margin:0;
+  }
+  #screen-mission7[data-view="plan"] .m7step p{
+    font-size:clamp(10px,.82vw,13px);
+    line-height:1.13;
+    margin:2px 0;
+  }
+  #screen-mission7[data-view="plan"] .m7step b{
+    font-size:11px;
+    line-height:1;
+    margin-top:1px;
+  }
+  #screen-mission7[data-view="plan"] .m7materials{
+    gap:2px;
+    margin-top:1px;
+  }
+  #screen-mission7[data-view="plan"] .m7material{
+    min-height:0;
+    font-size:9px;
+    line-height:1.05;
+    padding:2px;
+    border-radius:5px;
+  }
+  #screen-mission7[data-view="plan"] .m7material img{
+    height:43px;
+  }
+  #screen-mission7[data-view="plan"] .m7step button{
+    min-height:27px;
+    padding:4px 8px;
+    font-size:10px;
+    line-height:1;
+    margin-top:2px;
+  }
+  #screen-mission7[data-view="plan"] .m7mark{
+    margin-top:auto;
+  }
+}
